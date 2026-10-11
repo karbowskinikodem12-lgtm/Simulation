@@ -5,6 +5,7 @@ import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/700.css';
 import '@fontsource/barlow-condensed/800.css';
 import './styles/global.css';
+import './styles/campaign.css';
 import './styles/screens.css';
 import { App } from './App';
 

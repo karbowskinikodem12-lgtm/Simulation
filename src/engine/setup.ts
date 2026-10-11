@@ -20,7 +20,7 @@ import { scheduleConventions } from './timeline';
 
 export const GAME_VERSION = 3;
 
-const ALT_COLORS = ['#06b6d4', '#f97316', '#ec4899', '#84cc16', '#a855f7', '#eab308'];
+const ALT_COLORS = ['#1f9fc0', '#e07a2e', '#d4528f', '#7a9f2a', '#b25cd6', '#c08a12'];
 
 function emptyRuntime(): StateRuntime {
   return { presence: {}, ads: {}, attacks: {}, offices: {}, eventMod: {}, digital: {}, canvass: {}, banked: {} };

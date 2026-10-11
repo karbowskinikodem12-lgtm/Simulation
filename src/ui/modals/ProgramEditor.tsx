@@ -3,7 +3,10 @@ import type { CandidateSetup, IssueId, Positions } from '../../engine/types';
 import { ISSUES, ISSUE_BY_ID, positionLabel } from '../../data/issues';
 import { analyzeProgramText, bucketOf, generatePlatform, platformLine, STYLE_LABEL, type PlatformStyle } from '../../engine/platform';
 import { createRng, randomSeed } from '../../engine/rng';
-import { Modal } from '../components/common';
+import { FileText, Info, ScanSearch, Sparkles } from 'lucide-react';
+import { CloseButton, Modal } from '../components/common';
+import { Icon } from '../components/Icon';
+import { DEM, REP } from '../colors';
 import { useT } from '../../i18n/useT';
 
 interface Props {
@@ -54,17 +57,14 @@ export function ProgramEditor({ candidate, title, onClose, onSave }: Props) {
 
   return (
     <Modal wide onClose={onClose}>
-      <div className="modal-head spread">
-        <div>
-          <div className="tiny muted display" style={{ letterSpacing: '0.1em' }}>
-            {t('Program wyborczy', 'Campaign platform')}
-          </div>
-          <h2 className="display" style={{ fontSize: 24 }}>
-            {title}
-          </h2>
+      <div className="modal-head">
+        <FileText className="muted" size={20} />
+        <div className="grow">
+          <div className="eyebrow">{t('Program wyborczy', 'Campaign platform')}</div>
+          <h2>{title}</h2>
         </div>
         <div className="row">
-          <div className="segmented">
+          <div className="seg">
             {(Object.keys(STYLE_LABEL) as PlatformStyle[]).map((s) => (
               <button key={s} className={style === s ? 'on' : ''} onClick={() => setStyle(s)}>
                 {loc(STYLE_LABEL[s])}
@@ -72,8 +72,10 @@ export function ProgramEditor({ candidate, title, onClose, onSave }: Props) {
             ))}
           </div>
           <button className="btn" onClick={generate}>
-            🤖 {t('Generuj AI', 'Generate with AI')}
+            <Sparkles />
+            {t('Generuj AI', 'Generate with AI')}
           </button>
+          <CloseButton onClick={onClose} title={t('Zamknij', 'Close')} />
         </div>
       </div>
       <div className="modal-body program-grid">
@@ -87,9 +89,15 @@ export function ProgramEditor({ candidate, title, onClose, onSave }: Props) {
             <textarea className="textarea" style={{ minHeight: 220 }} value={manifesto} onChange={(e) => setManifesto(e.target.value)} placeholder={t('Np. Obniżymy podatki dla klasy średniej, wprowadzimy publiczną opiekę zdrowotną i zainwestujemy w zieloną energię…', 'E.g. We will cut taxes for the middle class, introduce a public health option and invest in green energy…')} />
           </label>
           <button className="btn" onClick={analyze}>
-            🔎 {t('Analizuj tekst i ustaw stanowiska', 'Analyze the text and set positions')}
+            <ScanSearch />
+            {t('Analizuj tekst i ustaw stanowiska', 'Analyze the text and set positions')}
           </button>
-          {detected && <div className="info-box small">{detected}</div>}
+          {detected && (
+            <div className="info-box">
+              <Info />
+              {detected}
+            </div>
+          )}
           <div className="tiny muted">
             {t('Stanowiska (suwaki) decydują o tym, jak głosują wyborcy w każdym stanie. Teksty są widoczne w grze i w podsumowaniu.', 'Positions (sliders) decide how voters in each state vote. The texts appear in the game and in the summary.')}
           </div>
@@ -100,20 +108,21 @@ export function ProgramEditor({ candidate, title, onClose, onSave }: Props) {
             return (
               <div key={iss.id} className="issue-row">
                 <div className="spread">
-                  <span style={{ fontWeight: 600 }}>
-                    {iss.icon} {loc(iss.label)}
+                  <span className="row strong" style={{ gap: 7 }}>
+                    <Icon name={iss.icon} size={14} className="muted" />
+                    {loc(iss.label)}
                   </span>
-                  <span className="tiny" style={{ color: v < -10 ? '#93c5fd' : v > 10 ? '#fca5a5' : 'var(--text-2)' }}>
+                  <span className="tiny mono" style={{ color: v < -10 ? DEM : v > 10 ? REP : 'var(--text-2)' }}>
                     {loc(positionLabel(v))} ({v > 0 ? '+' : ''}
                     {v})
                   </span>
                 </div>
                 <input type="range" min={-100} max={100} step={5} value={v} onChange={(e) => setPositions((p) => ({ ...p, [iss.id]: Number(e.target.value) }))} />
-                <div className="spread tiny muted">
+                <div className="spread tiny faint">
                   <span>{loc(iss.left)}</span>
                   <span>{loc(iss.right)}</span>
                 </div>
-                <input className="input small" value={platform[iss.id] ?? ''} placeholder={t('Własny opis stanowiska (opcjonalnie)', 'Your own description of the position (optional)')} onChange={(e) => setPlatform((p) => ({ ...p, [iss.id]: e.target.value }))} />
+                <input className="input sm" value={platform[iss.id] ?? ''} placeholder={t('Własny opis stanowiska (opcjonalnie)', 'Your own description of the position (optional)')} onChange={(e) => setPlatform((p) => ({ ...p, [iss.id]: e.target.value }))} />
               </div>
             );
           })}

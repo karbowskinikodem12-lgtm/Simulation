@@ -11,16 +11,17 @@ import type { Rng } from './rng';
 import { clamp, moneyL } from './util';
 import { issueEdge } from './voterModel';
 import { candName, nextId, pushKeyEvent, pushNews } from './news';
+import type { IconName } from '../data/icons';
 
-export const SCHEDULE_META: Record<ScheduleKind, { label: LStr; icon: string; needsState: boolean; needsIssue: boolean; cost: number; stamina: number; hint: LStr }> = {
-  rally: { label: L('Wiec', 'Rally'), icon: '📣', needsState: true, needsIssue: false, cost: TUNING.rallyCost, stamina: 14, hint: L('Mobilizuje bazę i buduje obecność w stanie. Ryzyko gafy przy zmęczeniu.', 'Fires up the base and builds presence in the state. Risk of gaffes when tired.') },
-  townhall: { label: L('Spotkanie z wyborcami', 'Town hall'), icon: '🎙️', needsState: true, needsIssue: false, cost: TUNING.townhallCost, stamina: 9, hint: L('Mniejszy zasięg, ale poprawia wizerunek i przekonuje niezdecydowanych.', 'Smaller reach, but improves your image and persuades undecided voters.') },
-  fundraiser: { label: L('Zbiórka funduszy', 'Fundraiser'), icon: '💰', needsState: true, needsIssue: false, cost: 0, stamina: 7, hint: L('Kolacja z dużymi darczyńcami. Najlepiej w Kalifornii, Nowym Jorku, Teksasie, na Florydzie…', 'Dinner with big donors. Best in CA, NY, TX, FL, IL, MA…') },
-  speech: { label: L('Przemówienie programowe', 'Policy speech'), icon: '📜', needsState: false, needsIssue: true, cost: 0.05, stamina: 8, hint: L('Podbija znaczenie tematu w mediach. Opłaca się, gdy Twoje stanowisko jest popularne.', 'Raises the issue in the media. Pays off when your position is popular.') },
-  interview: { label: L('Wywiad w mediach', 'Media interview'), icon: '📺', needsState: false, needsIssue: false, cost: 0, stamina: 8, hint: L('Ogólnokrajowy zasięg. Wynik zależy od umiejętności medialnych.', 'National reach. The outcome depends on media skill.') },
-  socialBlitz: { label: L('Dzień w mediach społecznościowych', 'Social media day'), icon: '📱', needsState: false, needsIssue: false, cost: 0.08, stamina: 6, hint: L('Transmisje na żywo, rozmowy z twórcami internetowymi, krótkie filmy. Buduje rozgłos wśród młodych; szansa na wiral.', 'Livestreams, creator interviews, short videos. Builds buzz with young voters; chance of going viral.') },
-  debatePrep: { label: L('Przygotowanie do debaty', 'Debate prep'), icon: '🧠', needsState: false, needsIssue: false, cost: 0.05, stamina: 5, hint: L('Zwiększa szanse w najbliższej debacie (+30 przygotowania).', 'Improves your odds in the next debate (+30 prep).') },
-  rest: { label: L('Odpoczynek', 'Rest'), icon: '🛌', needsState: false, needsIssue: false, cost: 0, stamina: -35, hint: L('Regeneruje kondycję kandydata (+35).', 'Restores the candidate’s stamina (+35).') },
+export const SCHEDULE_META: Record<ScheduleKind, { label: LStr; icon: IconName; needsState: boolean; needsIssue: boolean; cost: number; stamina: number; hint: LStr }> = {
+  rally: { label: L('Wiec', 'Rally'), icon: 'Megaphone', needsState: true, needsIssue: false, cost: TUNING.rallyCost, stamina: 14, hint: L('Mobilizuje bazę i buduje obecność w stanie. Ryzyko gafy przy zmęczeniu.', 'Fires up the base and builds presence in the state. Risk of gaffes when tired.') },
+  townhall: { label: L('Spotkanie z wyborcami', 'Town hall'), icon: 'Mic', needsState: true, needsIssue: false, cost: TUNING.townhallCost, stamina: 9, hint: L('Mniejszy zasięg, ale poprawia wizerunek i przekonuje niezdecydowanych.', 'Smaller reach, but improves your image and persuades undecided voters.') },
+  fundraiser: { label: L('Zbiórka funduszy', 'Fundraiser'), icon: 'HandCoins', needsState: true, needsIssue: false, cost: 0, stamina: 7, hint: L('Kolacja z dużymi darczyńcami. Najlepiej w Kalifornii, Nowym Jorku, Teksasie, na Florydzie…', 'Dinner with big donors. Best in CA, NY, TX, FL, IL, MA…') },
+  speech: { label: L('Przemówienie programowe', 'Policy speech'), icon: 'ScrollText', needsState: false, needsIssue: true, cost: 0.05, stamina: 8, hint: L('Podbija znaczenie tematu w mediach. Opłaca się, gdy Twoje stanowisko jest popularne.', 'Raises the issue in the media. Pays off when your position is popular.') },
+  interview: { label: L('Wywiad w mediach', 'Media interview'), icon: 'Tv', needsState: false, needsIssue: false, cost: 0, stamina: 8, hint: L('Ogólnokrajowy zasięg. Wynik zależy od umiejętności medialnych.', 'National reach. The outcome depends on media skill.') },
+  socialBlitz: { label: L('Dzień w mediach społecznościowych', 'Social media day'), icon: 'Smartphone', needsState: false, needsIssue: false, cost: 0.08, stamina: 6, hint: L('Transmisje na żywo, rozmowy z twórcami internetowymi, krótkie filmy. Buduje rozgłos wśród młodych; szansa na wiral.', 'Livestreams, creator interviews, short videos. Builds buzz with young voters; chance of going viral.') },
+  debatePrep: { label: L('Przygotowanie do debaty', 'Debate prep'), icon: 'Brain', needsState: false, needsIssue: false, cost: 0.05, stamina: 5, hint: L('Zwiększa szanse w najbliższej debacie (+30 przygotowania).', 'Improves your odds in the next debate (+30 prep).') },
+  rest: { label: L('Odpoczynek', 'Rest'), icon: 'BedDouble', needsState: false, needsIssue: false, cost: 0, stamina: -35, hint: L('Regeneruje kondycję kandydata (+35).', 'Restores the candidate’s stamina (+35).') },
 };
 
 export const SPEND_LABEL: Record<SpendCategory, LStr> = {

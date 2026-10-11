@@ -2,6 +2,7 @@ import type { Candidate } from '../../engine/types';
 import { EV_TO_WIN, TOTAL_EV } from '../../data/states';
 import { alpha } from '../colors';
 import { useT } from '../../i18n/useT';
+import { AnimatedNumber } from '../components/common';
 
 interface Props {
   candidates: Candidate[];
@@ -9,55 +10,70 @@ interface Props {
   /** Optional "leaning" EV shown lighter next to solid EV. */
   lean?: Record<string, number>;
   height?: number;
+  /** Show the candidate counts and the 270 caption above the bar. */
   labels?: boolean;
+  /** Larger numbers for election night / results. */
+  size?: 'md' | 'lg';
+  /** Candidate names next to the counts (off when the names are shown elsewhere). */
+  names?: boolean;
 }
 
-/** Stacked electoral-vote bar: first candidate from the left, second from the right, others in between. */
-export function EVBar({ candidates, ev, lean, height = 26, labels = true }: Props) {
+/**
+ * Electoral-vote bar in the broadcast convention: the first candidate fills from the left, the
+ * second from the right, others sit in between; a marker at the centre shows the 270 threshold.
+ */
+export function EVBar({ candidates, ev, lean, height = 22, labels = true, size = 'md', names = true }: Props) {
   const [a, b, ...rest] = candidates;
   const { t } = useT();
-  const pct = (v: number) => `${(v / TOTAL_EV) * 100}%`;
-  const assigned = candidates.reduce((s, c) => s + (ev[c.id] ?? 0) + (lean?.[c.id] ?? 0), 0);
-  const middle = TOTAL_EV - assigned;
+  const pct = (v: number) => (v / TOTAL_EV) * 100;
+  const total = (id: string) => (ev[id] ?? 0) + (lean?.[id] ?? 0);
+  const assigned = candidates.reduce((s, c) => s + total(c.id), 0);
+  const winner = candidates.find((c) => (ev[c.id] ?? 0) >= EV_TO_WIN);
+
+  const segs: { key: string; w: number; color: string; title: string }[] = [
+    { key: 'a', w: pct(ev[a.id] ?? 0), color: a.color, title: `${a.name}: ${ev[a.id] ?? 0}` },
+    ...(lean ? [{ key: 'al', w: pct(lean[a.id] ?? 0), color: alpha(a.color, 0.42), title: `${a.name} (lean): ${lean[a.id] ?? 0}` }] : []),
+    ...rest.map((c) => ({ key: c.id, w: pct(total(c.id)), color: c.color, title: `${c.name}: ${total(c.id)}` })),
+    { key: 'mid', w: pct(Math.max(0, TOTAL_EV - assigned)), color: 'transparent', title: '' },
+    ...(lean ? [{ key: 'bl', w: pct(lean[b.id] ?? 0), color: alpha(b.color, 0.42), title: `${b.name} (lean): ${lean[b.id] ?? 0}` }] : []),
+    { key: 'b', w: pct(ev[b.id] ?? 0), color: b.color, title: `${b.name}: ${ev[b.id] ?? 0}` },
+  ].filter((s) => s.w > 0.01);
+
   return (
-    <div className="evbar">
+    <div className={`evbar ${size}${winner ? ' decided' : ''}`}>
       {labels && (
-        <div className="spread" style={{ marginBottom: 6 }}>
-          <div className="row">
-            <span className="display" style={{ fontSize: 30, fontWeight: 800, color: a.color, lineHeight: 1 }}>
-              {ev[a.id] ?? 0}
+        <div className="evbar-head">
+          <div className="evbar-side">
+            <span className="evbar-count display">
+              <AnimatedNumber value={total(a.id)} />
             </span>
-            <span className="small text-2">{a.name}</span>
+            {names && <span className="evbar-name">{a.name}</span>}
           </div>
-          <div className="center tiny muted display" style={{ letterSpacing: '0.12em' }}>
-            <span style={{ color: 'var(--accent)', fontSize: 15, fontWeight: 800 }}>{EV_TO_WIN} {t('DO ZWYCIĘSTWA', 'TO WIN')}</span>
-            <br />
-            {t('potrzeba do wygranej', 'needed to win')}
+          <div className="evbar-goal">
+            <span className="display">
+              {EV_TO_WIN} {t('DO ZWYCIĘSTWA', 'TO WIN')}
+            </span>
           </div>
-          <div className="row">
-            <span className="small text-2">{b.name}</span>
-            <span className="display" style={{ fontSize: 30, fontWeight: 800, color: b.color, lineHeight: 1 }}>
-              {ev[b.id] ?? 0}
+          <div className="evbar-side right">
+            {names && <span className="evbar-name">{b.name}</span>}
+            <span className="evbar-count display">
+              <AnimatedNumber value={total(b.id)} />
             </span>
           </div>
         </div>
       )}
-      <div style={{ position: 'relative', height, display: 'flex', borderRadius: 6, overflow: 'hidden', background: 'rgba(255,255,255,0.06)' }}>
-        <div style={{ width: pct(ev[a.id] ?? 0), background: a.color, transition: 'width 0.6s ease' }} />
-        {lean && <div style={{ width: pct(lean[a.id] ?? 0), background: alpha(a.color, 0.45), transition: 'width 0.6s ease' }} />}
-        {rest.map((c) => (
-          <div key={c.id} style={{ width: pct((ev[c.id] ?? 0) + (lean?.[c.id] ?? 0)), background: c.color, transition: 'width 0.6s ease' }} />
+      <div className="evbar-track" style={{ height }}>
+        {segs.map((s) => (
+          <div key={s.key} className="evbar-seg" style={{ width: `${s.w}%`, background: s.color }} title={s.title} />
         ))}
-        <div style={{ width: pct(Math.max(0, middle)) }} />
-        {lean && <div style={{ width: pct(lean[b.id] ?? 0), background: alpha(b.color, 0.45), transition: 'width 0.6s ease' }} />}
-        <div style={{ width: pct(ev[b.id] ?? 0), background: b.color, transition: 'width 0.6s ease' }} />
-        <div style={{ position: 'absolute', left: '50%', top: -3, bottom: -3, width: 2, background: '#fff', boxShadow: '0 0 6px rgba(255,255,255,0.8)' }} />
+        <div className="evbar-marker" aria-hidden="true" />
       </div>
       {labels && rest.length > 0 && (
-        <div className="row tiny" style={{ justifyContent: 'center', marginTop: 4, gap: 12 }}>
+        <div className="evbar-others">
           {rest.map((c) => (
-            <span key={c.id} style={{ color: c.color }}>
-              {c.name}: <b>{ev[c.id] ?? 0}</b>
+            <span key={c.id} className="legend-item">
+              <span className="legend-key" style={{ background: c.color }} />
+              {c.name} <b className="mono">{total(c.id)}</b>
             </span>
           ))}
         </div>

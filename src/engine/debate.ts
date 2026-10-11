@@ -10,16 +10,17 @@ import type { Rng } from './rng';
 import { clamp, softmax } from './util';
 import { computeSnapshot, issueEdge, nationalSalience } from './voterModel';
 import { pushKeyEvent, pushNews } from './news';
+import type { IconName } from '../data/icons';
 
 export const DEBATE_ROUNDS = 4;
 export const APPROACHES: DebateApproach[] = ['facts', 'attack', 'empathy', 'pivot'];
 
-export const STRATEGY_META: Record<DebateStrategy, { label: LStr; icon: string; desc: LStr }> = {
-  attack: { label: L('Atakować przeciwnika', 'Attack the opponent'), icon: '⚔️', desc: L('Premia do ataków, rywal traci na wizerunku. Przy niskiej wiarygodności grozi efekt bumerangu.', 'Bonus to attacks, the rival’s image suffers. With low credibility it may backfire.') },
-  economy: { label: L('Skupić się na gospodarce', 'Focus on the economy'), icon: '📈', desc: L('Silniejszy w rundach o gospodarce, inflacji, pracy i podatkach; słabszy w pozostałych.', 'Stronger in rounds on the economy, inflation, jobs and taxes; weaker in others.') },
-  security: { label: L('Skupić się na bezpieczeństwie', 'Focus on security'), icon: '🛡️', desc: L('Silniejszy w rundach o bezpieczeństwie, imigracji i polityce zagranicznej.', 'Stronger in rounds on crime, immigration and foreign policy.') },
-  positive: { label: L('Pozytywny przekaz', 'Positive message'), icon: '☀️', desc: L('Premia do empatii, lepszy wizerunek po debacie, mniejsze straty przy porażce.', 'Bonus to empathy, a better image afterwards, smaller losses if you lose.') },
-  counter: { label: L('Odpierać ataki', 'Counter attacks'), icon: '🥊', desc: L('Duża premia, gdy rywal atakuje; zyskujesz wizerunek, jeśli rywal wybrał strategię ataku.', 'Big bonus when the rival attacks; your image improves if the rival chose to attack.') },
+export const STRATEGY_META: Record<DebateStrategy, { label: LStr; icon: IconName; desc: LStr }> = {
+  attack: { label: L('Atakować przeciwnika', 'Attack the opponent'), icon: 'Swords', desc: L('Premia do ataków, rywal traci na wizerunku. Przy niskiej wiarygodności grozi efekt bumerangu.', 'Bonus to attacks, the rival’s image suffers. With low credibility it may backfire.') },
+  economy: { label: L('Skupić się na gospodarce', 'Focus on the economy'), icon: 'TrendingUp', desc: L('Silniejszy w rundach o gospodarce, inflacji, pracy i podatkach; słabszy w pozostałych.', 'Stronger in rounds on the economy, inflation, jobs and taxes; weaker in others.') },
+  security: { label: L('Skupić się na bezpieczeństwie', 'Focus on security'), icon: 'Shield', desc: L('Silniejszy w rundach o bezpieczeństwie, imigracji i polityce zagranicznej.', 'Stronger in rounds on crime, immigration and foreign policy.') },
+  positive: { label: L('Pozytywny przekaz', 'Positive message'), icon: 'Sun', desc: L('Premia do empatii, lepszy wizerunek po debacie, mniejsze straty przy porażce.', 'Bonus to empathy, a better image afterwards, smaller losses if you lose.') },
+  counter: { label: L('Odpierać ataki', 'Counter attacks'), icon: 'CornerUpLeft', desc: L('Duża premia, gdy rywal atakuje; zyskujesz wizerunek, jeśli rywal wybrał strategię ataku.', 'Big bonus when the rival attacks; your image improves if the rival chose to attack.') },
 };
 export const STRATEGIES = Object.keys(STRATEGY_META) as DebateStrategy[];
 

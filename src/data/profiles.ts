@@ -1,5 +1,6 @@
 import type { AiStyle, CandidateStats, ProfileId, TraitId } from '../engine/types';
 import { L, type LStr } from '../i18n';
+import type { IconName } from './icons';
 
 export interface ProfileDef {
   id: ProfileId;
@@ -96,18 +97,18 @@ export const STAT_LABEL: Record<keyof CandidateStats, LStr> = {
 /** Stats the player sees exactly for their own candidate; rivals' stats are shown as rough ranges. */
 export const VISIBLE_STATS: (keyof CandidateStats)[] = ['charisma', 'debate', 'experience', 'integrity', 'fundraising', 'campaign', 'media', 'grassroots'];
 
-export const TRAIT_META: Record<TraitId, { label: LStr; icon: string; desc: LStr; good: boolean }> = {
-  orator: { label: L('Porywający mówca', 'Gifted orator'), icon: '🎤', desc: L('Wiece mają większy efekt.', 'Rallies are more effective.'), good: true },
-  debater: { label: L('Weteran debat', 'Debate veteran'), icon: '🧠', desc: L('Silny w debatach telewizyjnych.', 'Strong in televised debates.'), good: true },
-  machine: { label: L('Maszyna kampanijna', 'Campaign machine'), icon: '⚙️', desc: L('Sprawna organizacja: skuteczniejsza agitacja od drzwi do drzwi i biura.', 'Strong organisation: more effective door-knocking and field offices.'), good: true },
-  moneyMagnet: { label: L('Magnes na pieniądze', 'Money magnet'), icon: '💰', desc: L('Łatwo pozyskuje dużych darczyńców.', 'Easily attracts big donors.'), good: true },
-  online: { label: L('Ulubieniec internetu', 'Internet darling'), icon: '📱', desc: L('Większa szansa na wiralowe sukcesy.', 'Higher chance of going viral.'), good: true },
-  teflon: { label: L('Teflon', 'Teflon'), icon: '🛡️', desc: L('Skandale słabo się go imają.', 'Scandals barely stick.'), good: true },
-  scandalProne: { label: L('Magnes na kontrowersje', 'Controversy magnet'), icon: '⚠️', desc: L('Skandale zdarzają się częściej i bolą bardziej.', 'Scandals happen more often and hurt more.'), good: false },
-  grassroots: { label: L('Ruch oddolny', 'Grassroots movement'), icon: '✊', desc: L('Wolontariusze i drobni darczyńcy.', 'Volunteers and small donors.'), good: true },
-  gaffeProne: { label: L('Skłonność do gaf', 'Gaffe-prone'), icon: '🙊', desc: L('Częstsze wpadki przy zmęczeniu.', 'More slip-ups when tired.'), good: false },
-  veteran: { label: L('Waszyngtoński weteran', 'Washington veteran'), icon: '🏛️', desc: L('Doświadczenie budzi zaufanie, ale bywa obciążeniem.', 'Experience inspires trust, but can be baggage.'), good: true },
-  outsider: { label: L('Outsider', 'Outsider'), icon: '🚪', desc: L('Świeża twarz — mniej doświadczenia, więcej szumu.', 'Fresh face — less experience, more buzz.'), good: true },
+export const TRAIT_META: Record<TraitId, { label: LStr; icon: IconName; desc: LStr; good: boolean }> = {
+  orator: { label: L('Porywający mówca', 'Gifted orator'), icon: 'MicVocal', desc: L('Wiece mają większy efekt.', 'Rallies are more effective.'), good: true },
+  debater: { label: L('Weteran debat', 'Debate veteran'), icon: 'Brain', desc: L('Silny w debatach telewizyjnych.', 'Strong in televised debates.'), good: true },
+  machine: { label: L('Maszyna kampanijna', 'Campaign machine'), icon: 'Cog', desc: L('Sprawna organizacja: skuteczniejsza agitacja od drzwi do drzwi i biura.', 'Strong organisation: more effective door-knocking and field offices.'), good: true },
+  moneyMagnet: { label: L('Magnes na pieniądze', 'Money magnet'), icon: 'Coins', desc: L('Łatwo pozyskuje dużych darczyńców.', 'Easily attracts big donors.'), good: true },
+  online: { label: L('Ulubieniec internetu', 'Internet darling'), icon: 'Smartphone', desc: L('Większa szansa na wiralowe sukcesy.', 'Higher chance of going viral.'), good: true },
+  teflon: { label: L('Teflon', 'Teflon'), icon: 'Shield', desc: L('Skandale słabo się go imają.', 'Scandals barely stick.'), good: true },
+  scandalProne: { label: L('Magnes na kontrowersje', 'Controversy magnet'), icon: 'TriangleAlert', desc: L('Skandale zdarzają się częściej i bolą bardziej.', 'Scandals happen more often and hurt more.'), good: false },
+  grassroots: { label: L('Ruch oddolny', 'Grassroots movement'), icon: 'HandFist', desc: L('Wolontariusze i drobni darczyńcy.', 'Volunteers and small donors.'), good: true },
+  gaffeProne: { label: L('Skłonność do gaf', 'Gaffe-prone'), icon: 'MessageSquareWarning', desc: L('Częstsze wpadki przy zmęczeniu.', 'More slip-ups when tired.'), good: false },
+  veteran: { label: L('Waszyngtoński weteran', 'Washington veteran'), icon: 'Landmark', desc: L('Doświadczenie budzi zaufanie, ale bywa obciążeniem.', 'Experience inspires trust, but can be baggage.'), good: true },
+  outsider: { label: L('Outsider', 'Outsider'), icon: 'DoorOpen', desc: L('Świeża twarz — mniej doświadczenia, więcej szumu.', 'Fresh face — less experience, more buzz.'), good: true },
 };
 
 export function deriveTraits(s: CandidateStats): TraitId[] {

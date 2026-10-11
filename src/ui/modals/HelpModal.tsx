@@ -1,6 +1,9 @@
-import { Modal } from '../components/common';
+import { CalendarDays, ChartLine, CircleHelp, Clock, Flag, Landmark, MapPin, MessageSquareText, Mic, Route, Smartphone, UsersRound, Vote, Wallet, type LucideIcon } from 'lucide-react';
+import { CloseButton, Modal } from '../components/common';
 import { L, type LStr } from '../../i18n';
 import { useT } from '../../i18n/useT';
+
+const ICONS: LucideIcon[] = [Flag, Clock, CalendarDays, MapPin, ChartLine, MessageSquareText, Mic, Vote, Landmark, UsersRound, Wallet, Smartphone, Route];
 
 const SECTIONS: [LStr, LStr][] = [
   [
@@ -90,8 +93,8 @@ const SECTIONS: [LStr, LStr][] = [
   [
     L('Oś czasu', 'Timeline'),
     L(
-      'Start → prawybory (wybór wiceprezydenta) → konwencje (premia pokonwencyjna) → kampania → debaty → ostatnie tygodnie → Dzień wyborów → Wieczór wyborczy.',
-      'Launch → primaries (VP pick) → conventions (convention bounce) → general campaign → debates → final weeks → Election Day → Election Night.',
+      'Start › prawybory (wybór wiceprezydenta) › konwencje (premia pokonwencyjna) › kampania › debaty › ostatnie tygodnie › Dzień wyborów › Wieczór wyborczy.',
+      'Launch › primaries (VP pick) › conventions (convention bounce) › general campaign › debates › final weeks › Election Day › Election Night.',
     ),
   ],
 ];
@@ -99,21 +102,33 @@ const SECTIONS: [LStr, LStr][] = [
 export function HelpModal({ onClose }: { onClose: () => void }) {
   const { t, loc } = useT();
   return (
-    <Modal onClose={onClose} wide>
+    <Modal onClose={onClose} xl>
       <div className="modal-head">
-        <h2 className="display" style={{ fontSize: 26 }}>
-          {t('Jak grać', 'How to play')}
-        </h2>
+        <CircleHelp className="muted" size={20} />
+        <div className="grow">
+          <div className="eyebrow">{t('Przewodnik', 'Guide')}</div>
+          <h2>{t('Jak grać', 'How to play')}</h2>
+        </div>
+        <CloseButton onClick={onClose} title={t('Zamknij', 'Close')} />
       </div>
       <div className="modal-body help-grid">
-        {SECTIONS.map(([title, d]) => (
-          <div key={title.en} className="help-card">
-            <div style={{ fontWeight: 700, marginBottom: 4, color: 'var(--accent)' }}>{loc(title)}</div>
-            <div className="small text-2">{loc(d)}</div>
-          </div>
-        ))}
+        {SECTIONS.map(([title, d], i) => {
+          const I = ICONS[i] ?? CircleHelp;
+          return (
+            <div key={title.en} className="help-card">
+              <div className="help-card-head">
+                <span className="help-icon">
+                  <I size={15} />
+                </span>
+                {loc(title)}
+              </div>
+              <div className="small text-2">{loc(d)}</div>
+            </div>
+          );
+        })}
       </div>
       <div className="modal-foot">
+        <span className="grow tiny muted">{t('Skróty: spacja — pauza · 1–3 — prędkość · Esc — zamknij panel', 'Shortcuts: Space — pause · 1–3 — speed · Esc — close panel')}</span>
         <button className="btn primary" onClick={onClose}>
           {t('Rozumiem', 'Got it')}
         </button>

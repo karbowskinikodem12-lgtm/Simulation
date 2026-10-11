@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Bot, Dices, PenLine, Sparkles, Star, UsersRound } from 'lucide-react';
 import { useGame } from '../../store/gameStore';
 import type { CandidateSetup, Difficulty, PartyId, ProfileId } from '../../engine/types';
 import { PARTIES, PARTY_LIST } from '../../data/parties';
@@ -15,6 +16,7 @@ import { EVBar } from '../charts/EVBar';
 import { marginFill } from '../colors';
 import { ProgramEditor } from '../modals/ProgramEditor';
 import { LangSwitch } from '../components/LangSwitch';
+import { Icon } from '../components/Icon';
 import { getLang, L, type Lang, type LStr } from '../../i18n';
 import { useT } from '../../i18n/useT';
 
@@ -104,32 +106,37 @@ export function SetupScreen() {
     <div className="setup-screen">
       <header className="setup-header">
         <button className="btn ghost" onClick={() => setScreen('menu')}>
-          ← {t('Menu', 'Menu')}
+          <ArrowLeft />
+          {t('Menu', 'Menu')}
         </button>
-        <div className="display" style={{ fontSize: 26, fontWeight: 800 }}>
-          {t('Nowe wybory', 'New election')}
+        <div className="vr" />
+        <div>
+          <div className="eyebrow">{t('Konfiguracja kampanii', 'Campaign setup')}</div>
+          <h1 className="setup-title">{t('Nowe wybory', 'New election')}</h1>
         </div>
         <div className="grow" />
         <LangSwitch />
         <button className="btn primary lg" onClick={start}>
-          {t('Rozpocznij kampanię →', 'Start the campaign →')}
+          {t('Rozpocznij kampanię', 'Start the campaign')}
+          <ArrowRight />
         </button>
       </header>
 
       <div className="setup-body">
-        <aside className="panel setup-settings">
-          <div className="section col">
-            <div className="panel-title">{t('Liczba kandydatów', 'Number of candidates')}</div>
-            <div className="segmented">
+        <aside className="setup-settings">
+          <div className="section">
+            <div className="section-title">{t('Liczba kandydatów', 'Number of candidates')}</div>
+            <div className="seg block">
               {[2, 3].map((n) => (
                 <button key={n} className={count === n ? 'on' : ''} onClick={() => setCount(n as 2 | 3)}>
+                  <UsersRound />
                   {n} {t('kandydatów', 'candidates')}
                 </button>
               ))}
             </div>
           </div>
-          <div className="section col">
-            <div className="panel-title">{t('Tryb gry', 'Game mode')}</div>
+          <div className="section">
+            <div className="section-title">{t('Tryb gry', 'Game mode')}</div>
             <select className="select" value={playerIndex === null ? 'spect' : String(playerIndex)} onChange={(e) => setPlayerIndex(e.target.value === 'spect' ? null : Number(e.target.value))}>
               {active.map((c, i) => (
                 <option key={i} value={i}>
@@ -139,19 +146,20 @@ export function SetupScreen() {
               <option value="spect">{t('Obserwator (symulacja AI vs AI)', 'Spectator (AI vs AI simulation)')}</option>
             </select>
           </div>
-          <div className="section col">
-            <div className="panel-title">{t('Długość kampanii', 'Campaign length')}</div>
-            <div className="segmented">
+          <div className="section">
+            <div className="section-title">{t('Długość kampanii', 'Campaign length')}</div>
+            <div className="seg block">
               {LENGTHS.map((l) => (
-                <button key={l.days} className={days === l.days ? 'on' : ''} onClick={() => setDays(l.days)}>
-                  {loc(l.label)} · {l.days} {t('dni', 'days')}
+                <button key={l.days} className={days === l.days ? 'on' : ''} onClick={() => setDays(l.days)} title={`${l.days} ${t('dni', 'days')}`}>
+                  {loc(l.label)}
+                  <span className="faint">{l.days}</span>
                 </button>
               ))}
             </div>
           </div>
-          <div className="section col">
-            <div className="panel-title">{t('Poziom trudności', 'Difficulty')}</div>
-            <div className="segmented">
+          <div className="section">
+            <div className="section-title">{t('Poziom trudności', 'Difficulty')}</div>
+            <div className="seg block">
               {DIFFS.map((d) => (
                 <button key={d.id} className={difficulty === d.id ? 'on' : ''} onClick={() => setDifficulty(d.id)}>
                   {loc(d.label)}
@@ -159,8 +167,8 @@ export function SetupScreen() {
               ))}
             </div>
           </div>
-          <div className="section col">
-            <div className="panel-title">{t('Partia rządząca', 'Governing party')}</div>
+          <div className="section">
+            <div className="section-title">{t('Partia rządząca', 'Governing party')}</div>
             <select className="select" value={incumbentParty ?? 'none'} onChange={(e) => setIncumbent(e.target.value as PartyId | 'none')}>
               <option value="none">{t('Brak (otwarte wybory)', 'None (open election)')}</option>
               {parties.map((p) => (
@@ -169,20 +177,25 @@ export function SetupScreen() {
                 </option>
               ))}
             </select>
-            <div className="tiny muted">{t('Kandydat partii rządzącej jest nagradzany lub karany za stan gospodarki.', 'The governing party’s candidate is rewarded or punished for the state of the economy.')}</div>
-          </div>
-          <div className="section col">
-            <div className="panel-title">{t('Prognoza startowa', 'Starting forecast')}</div>
-            <div className="setup-minimap">
-              <USMap fills={preview.fills} showLabels={false} />
+            <div className="tiny muted" style={{ marginTop: 6 }}>
+              {t('Kandydat partii rządzącej jest nagradzany lub karany za stan gospodarki.', 'The governing party’s candidate is rewarded or punished for the state of the economy.')}
             </div>
-            <EVBar candidates={preview.g.candidates} ev={preview.snap.projectedEv} height={14} />
-            <div className="col" style={{ gap: 4 }}>
+          </div>
+          <div className="section">
+            <div className="section-title">{t('Prognoza startowa', 'Starting forecast')}</div>
+            <div className="setup-minimap">
+              <USMap fills={preview.fills} showLabels={false} callouts={false} />
+            </div>
+            <EVBar candidates={preview.g.candidates} ev={preview.snap.projectedEv} height={10} labels={false} />
+            <div className="col" style={{ gap: 6, marginTop: 10 }}>
               {preview.g.candidates.map((c) => (
                 <div key={c.id} className="spread small">
-                  <span style={{ color: c.color }}>{c.name}</span>
-                  <span className="mono">
-                    {(preview.snap.national[c.id] * 100).toFixed(1)}% · {t('szansa', 'chance')} {Math.round((preview.g.forecast?.winProb[c.id] ?? 0) * 100)}%
+                  <span className="row ellipsis" style={{ gap: 7 }}>
+                    <span className="legend-key" style={{ background: c.color }} />
+                    <span className="ellipsis">{c.name || '—'}</span>
+                  </span>
+                  <span className="mono text-2">
+                    {preview.snap.projectedEv[c.id] ?? 0} {t('gł. el.', 'EV')} · {Math.round((preview.g.forecast?.winProb[c.id] ?? 0) * 100)}%
                   </span>
                 </div>
               ))}
@@ -197,31 +210,43 @@ export function SetupScreen() {
             const prof = PROFILES[c.profile];
             const signature = [...ISSUES].sort((a, b) => Math.abs(c.positions[b.id]) * b.baseSalience - Math.abs(c.positions[a.id]) * a.baseSalience).slice(0, 4);
             return (
-              <div key={i} className="panel cand-card" style={{ borderTopColor: color }}>
-                <div className="cand-card-head" style={{ background: `linear-gradient(135deg, ${color}33, transparent 70%)` }}>
-                  <Avatar name={c.name || '?'} color={color} size={58} />
+              <div key={i} className="panel cand-card rise-in" style={{ boxShadow: `inset 0 3px 0 ${color}`, animationDelay: `${i * 60}ms` }}>
+                <div className="cand-card-head">
+                  <Avatar name={c.name || '?'} color={color} size={54} />
                   <div className="grow col" style={{ gap: 6 }}>
-                    <input className="input cand-name" value={c.name} placeholder={t('Imię i nazwisko', 'Full name')} maxLength={32} onChange={(e) => update(i, { name: e.target.value })} />
-                    <div className="row tiny">
-                      {playerIndex === i ? <span className="chip" style={{ color: 'var(--accent)', borderColor: 'var(--accent)' }}>★ {t('TWÓJ KANDYDAT', 'YOUR CANDIDATE')}</span> : <span className="chip">AI</span>}
-                      <span className="muted ellipsis">{q(c.slogan)}</span>
+                    <input className="input cand-name" value={c.name} placeholder={t('Imię i nazwisko', 'Full name')} maxLength={32} onChange={(e) => update(i, { name: e.target.value })} aria-label={t('Imię i nazwisko', 'Full name')} />
+                    <div className="row" style={{ gap: 8 }}>
+                      {playerIndex === i ? (
+                        <span className="chip gold">
+                          <Star />
+                          {t('Twój kandydat', 'Your candidate')}
+                        </span>
+                      ) : (
+                        <span className="chip">
+                          <Bot />
+                          {t('Sztab AI', 'AI campaign')}
+                        </span>
+                      )}
+                      <span className="tiny muted ellipsis">{q(c.slogan)}</span>
                     </div>
                   </div>
                 </div>
-                <div className="section col">
-                  <div className="panel-title">{t('Partia', 'Party')}</div>
+                <div className="section">
+                  <div className="section-title">{t('Partia', 'Party')}</div>
                   <div className="party-grid">
                     {PARTY_LIST.map((p) => (
-                      <button key={p.id} className={`party-btn${c.party === p.id ? ' on' : ''}`} style={{ ['--pc' as string]: p.color }} onClick={() => regenerate(i, styles[i], p.id)} title={loc(p.description)}>
-                        <span className="dot" />
+                      <button key={p.id} className={`party-btn${c.party === p.id ? ' on' : ''}`} style={{ ['--pc' as string]: p.color }} onClick={() => regenerate(i, styles[i], p.id)} title={loc(p.name)}>
+                        <span className="dot" style={{ background: p.color }} />
                         {loc(p.short)}
                       </button>
                     ))}
                   </div>
-                  <div className="tiny muted">{loc(party.description)}</div>
+                  <div className="tiny muted" style={{ marginTop: 8 }}>
+                    {loc(party.description)}
+                  </div>
                 </div>
                 <div className="section">
-                  <div className="row" style={{ gap: 10 }}>
+                  <div className="row" style={{ gap: 10, alignItems: 'flex-start' }}>
                     <label className="field grow">
                       {t('Profil', 'Profile')}
                       <select className="select" value={c.profile} onChange={(e) => update(i, { profile: e.target.value as ProfileId, stats: rollStats(e.target.value as ProfileId, randomSeed()) })}>
@@ -243,57 +268,62 @@ export function SetupScreen() {
                       </select>
                     </label>
                   </div>
-                  <div className="tiny muted" style={{ marginTop: 6 }}>
+                  <div className="tiny muted" style={{ margin: '8px 0 12px' }}>
                     {loc(prof.description)}
                   </div>
                   <div className="stat-grid">
                     {VISIBLE_STATS.map((k) => (
                       <StatBar key={k} label={loc(STAT_LABEL[k])} value={(c.stats ?? prof.stats)[k]} color={color} />
                     ))}
-                    <div className="col" style={{ gap: 3 }}>
+                    <div className="col" style={{ gap: 5 }}>
                       <div className="spread tiny">
                         <span className="muted">{t('Skandale', 'Scandals')}</span>
-                        <span className="mono">?</span>
+                        <span className="mono text-2">?</span>
                       </div>
-                      <div className="tiny muted">{t('ukryte', 'hidden')}</div>
+                      <div className="tiny faint">{t('ukryte', 'hidden')}</div>
                     </div>
                   </div>
-                  <div className="row wrap" style={{ gap: 4, marginTop: 8 }}>
+                  <div className="row wrap" style={{ gap: 6, marginTop: 12 }}>
                     {deriveTraits(c.stats ?? prof.stats).map((tr) => (
-                      <span key={tr} className={`chip trait ${TRAIT_META[tr].good ? 'good' : 'bad'}`} title={loc(TRAIT_META[tr].desc)}>
-                        {TRAIT_META[tr].icon} {loc(TRAIT_META[tr].label)}
+                      <span key={tr} className={`chip ${TRAIT_META[tr].good ? 'good' : 'bad'}`} title={loc(TRAIT_META[tr].desc)}>
+                        <Icon name={TRAIT_META[tr].icon} />
+                        {loc(TRAIT_META[tr].label)}
                       </span>
                     ))}
                     <button className="btn sm ghost" style={{ marginLeft: 'auto' }} onClick={() => update(i, { stats: rollStats(c.profile, randomSeed()) })} title={t('Każdy kandydat ma indywidualne statystyki wokół profilu', 'Every candidate has individual stats around the profile')}>
-                      🎲 {t('Losuj cechy', 'Reroll traits')}
+                      <Dices />
+                      {t('Losuj cechy', 'Reroll traits')}
                     </button>
                   </div>
                 </div>
                 <div className="section col grow">
-                  <div className="panel-title">
+                  <div className="section-title" style={{ margin: 0 }}>
                     {t('Program', 'Platform')}
                     <button className="btn sm" onClick={() => setEditing(i)}>
-                      ✎ {t('Edytuj / wpisz własny', 'Edit / write your own')}
+                      <PenLine />
+                      {t('Edytuj / wpisz własny', 'Edit / write your own')}
                     </button>
                   </div>
-                  <div className="col" style={{ gap: 6 }}>
+                  <div className="col" style={{ gap: 10 }}>
                     {signature.map((iss) => {
                       const v = c.positions[iss.id];
                       return (
                         <div key={iss.id} className="stance-row">
-                          <span className="small">
-                            {iss.icon} {loc(iss.label)}
+                          <span className="row small strong" style={{ gap: 7 }}>
+                            <Icon name={iss.icon} size={14} className="muted" />
+                            {loc(iss.label)}
                           </span>
                           <div className="stance-track">
-                            <div className="stance-dot" style={{ left: `${(v + 100) / 2}%` }} />
+                            <span className="stance-mid" />
+                            <span className="stance-dot" style={{ left: `${(v + 100) / 2}%`, background: color }} />
                           </div>
                           <div className="tiny text-2 stance-text">{c.platform[iss.id]}</div>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="row" style={{ marginTop: 'auto', paddingTop: 8 }}>
-                    <div className="segmented">
+                  <div className="row" style={{ marginTop: 'auto', paddingTop: 6 }}>
+                    <div className="seg">
                       {(Object.keys(STYLE_LABEL) as PlatformStyle[]).map((s) => (
                         <button
                           key={s}
@@ -308,7 +338,8 @@ export function SetupScreen() {
                       ))}
                     </div>
                     <button className="btn sm grow" onClick={() => regenerate(i)}>
-                      🤖 {t('Generuj program AI', 'Generate AI platform')}
+                      <Sparkles />
+                      {t('Generuj program AI', 'Generate AI platform')}
                     </button>
                   </div>
                 </div>

@@ -12,7 +12,7 @@ import { getLang, L, setLangGlobal, type Lang, type Text } from '../i18n';
 export type Screen = 'menu' | 'setup' | 'campaign' | 'election' | 'results';
 export type MapMode = 'projection' | 'winprob' | 'presence' | 'lean';
 export type Speed = 0 | 1 | 2 | 3;
-export type LeftTab = 'overview' | 'polls' | 'media' | 'economy' | 'finance';
+export type LeftTab = 'map' | 'polls' | 'candidates' | 'media' | 'economy' | 'finance';
 
 export interface Toast {
   id: number;
@@ -105,7 +105,7 @@ export const useGame = create<Store>((set, get) => {
     toasts: [],
     showLog: false,
     showHelp: false,
-    leftTab: 'overview',
+    leftTab: 'map',
     breaking: null,
     lastNewsId: null,
     lang: getLang(),
@@ -114,7 +114,7 @@ export const useGame = create<Store>((set, get) => {
 
     newGame(setups, settings) {
       const game = createGame(setups, settings);
-      set({ game, snap: computeSnapshot(game), screen: 'campaign', speed: 0, selectedState: null, mapMode: 'projection', showHelp: settings.playerIndex !== null, lastNewsId: game.news[0]?.id ?? null, breaking: null, leftTab: 'overview' });
+      set({ game, snap: computeSnapshot(game), screen: 'campaign', speed: 0, selectedState: null, mapMode: 'projection', showHelp: settings.playerIndex !== null, lastNewsId: game.news[0]?.id ?? null, breaking: null, leftTab: 'map' });
       persist(game);
     },
 

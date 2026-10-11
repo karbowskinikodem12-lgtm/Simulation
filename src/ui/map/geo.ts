@@ -1,6 +1,6 @@
 // Pre-projected (Albers USA, 975x610) state outlines from us-atlas, converted once to SVG paths.
 
-import { feature } from 'topojson-client';
+import { feature, mesh } from 'topojson-client';
 import { geoPath } from 'd3-geo';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { Feature, Geometry } from 'geojson';
@@ -28,6 +28,13 @@ export const STATE_SHAPES: StateShape[] = (feature(topo, topo.objects.states).fe
     centroid: path.centroid(f) as [number, number],
     area: path.area(f),
   }));
+
+/** Borders shared by two states (drawn once, so every border has the same weight). */
+export const INNER_BORDERS: string = path(mesh(topo, topo.objects.states, (a, b) => a !== b)) ?? '';
+/** Coastline and international borders. */
+export const OUTLINE: string = path(mesh(topo, topo.objects.states, (a, b) => a === b)) ?? '';
+
+export const SHAPE_BY_CODE: Record<string, StateShape> = Object.fromEntries(STATE_SHAPES.map((s) => [s.code, s]));
 
 /** Small north-eastern states get callout boxes to the right of the map. */
 export const CALLOUT_STATES = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD', 'DC'];

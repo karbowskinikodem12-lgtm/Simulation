@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { LucideProvider } from 'lucide-react';
 import { useGame } from './store/gameStore';
 import { MainMenu } from './ui/screens/MainMenu';
 import { SetupScreen } from './ui/screens/SetupScreen';
@@ -16,13 +17,13 @@ export function App() {
     document.title = lang === 'pl' ? 'Road to 270 — Symulator Wyborów USA' : 'Road to 270 — US Election Simulator';
   }, [lang]);
   return (
-    <>
+    <LucideProvider strokeWidth={1.75} size={16}>
       {screen === 'menu' && <MainMenu />}
       {screen === 'setup' && <SetupScreen />}
       {screen === 'campaign' && <CampaignScreen />}
       {screen === 'election' && <ElectionNight />}
       {screen === 'results' && <ResultsScreen />}
       <Toasts />
-    </>
+    </LucideProvider>
   );
 }

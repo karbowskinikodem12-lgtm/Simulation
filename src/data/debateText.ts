@@ -1,5 +1,6 @@
 import type { DebateApproach, IssueId } from '../engine/types';
 import { L, type LStr } from '../i18n';
+import type { IconName } from './icons';
 
 export const DEBATE_QUESTIONS: Record<IssueId, LStr[]> = {
   economy: [
@@ -48,11 +49,11 @@ export const DEBATE_QUESTIONS: Record<IssueId, LStr[]> = {
   ],
 };
 
-export const APPROACH_META: Record<DebateApproach, { label: LStr; icon: string; desc: LStr; beats: DebateApproach }> = {
-  facts: { label: L('Fakty i konkrety', 'Facts and specifics'), icon: '📊', desc: L('Liczby, plany, doświadczenie. Bezpieczne i stabilne. Silne przeciw atakom.', 'Numbers, plans, experience. Safe and steady. Strong against attacks.'), beats: 'attack' },
-  attack: { label: L('Atak na rywala', 'Attack the opponent'), icon: '⚔️', desc: L('Punktuj słabości przeciwnika. Duża zmienność. Skuteczne przeciw unikom.', 'Hit the opponent’s weak spots. High variance. Effective against dodging.'), beats: 'pivot' },
-  empathy: { label: L('Emocje i empatia', 'Emotion and empathy'), icon: '❤️', desc: L('Historie zwykłych ludzi. Bazuje na charyzmie i wiarygodności. Ożywia suche wywody.', 'Stories of ordinary people. Relies on charisma and credibility. Beats dry recitals.'), beats: 'facts' },
-  pivot: { label: L('Unik i zmiana tematu', 'Dodge and pivot'), icon: '↪️', desc: L('Przekieruj rozmowę na swój mocny temat. Dobre, gdy temat Ci nie sprzyja. Neutralizuje emocje.', 'Steer to your strong topic. Good when the topic hurts you. Neutralizes emotional appeals.'), beats: 'empathy' },
+export const APPROACH_META: Record<DebateApproach, { label: LStr; icon: IconName; desc: LStr; beats: DebateApproach }> = {
+  facts: { label: L('Fakty i konkrety', 'Facts and specifics'), icon: 'ChartColumn', desc: L('Liczby, plany, doświadczenie. Bezpieczne i stabilne. Silne przeciw atakom.', 'Numbers, plans, experience. Safe and steady. Strong against attacks.'), beats: 'attack' },
+  attack: { label: L('Atak na rywala', 'Attack the opponent'), icon: 'Swords', desc: L('Punktuj słabości przeciwnika. Duża zmienność. Skuteczne przeciw unikom.', 'Hit the opponent’s weak spots. High variance. Effective against dodging.'), beats: 'pivot' },
+  empathy: { label: L('Emocje i empatia', 'Emotion and empathy'), icon: 'Heart', desc: L('Historie zwykłych ludzi. Bazuje na charyzmie i wiarygodności. Ożywia suche wywody.', 'Stories of ordinary people. Relies on charisma and credibility. Beats dry recitals.'), beats: 'facts' },
+  pivot: { label: L('Unik i zmiana tematu', 'Dodge and pivot'), icon: 'CornerUpRight', desc: L('Przekieruj rozmowę na swój mocny temat. Dobre, gdy temat Ci nie sprzyja. Neutralizuje emocje.', 'Steer to your strong topic. Good when the topic hurts you. Neutralizes emotional appeals.'), beats: 'empathy' },
 };
 
 export const ROUND_COMMENTARY: Record<DebateApproach, { good: LStr[]; bad: LStr[] }> = {

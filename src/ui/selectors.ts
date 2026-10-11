@@ -5,7 +5,7 @@ import { TUNING } from '../engine/config';
 import type { GameState } from '../engine/types';
 import type { Snapshot } from '../engine/voterModel';
 import { leaderOf } from '../engine/voterModel';
-import { NEUTRAL, heatFill, marginFill, mix } from './colors';
+import { DEM, NEUTRAL, REP, heatFill, marginFill, mix } from './colors';
 import type { MapMode } from '../store/gameStore';
 import { dateForDay } from '../engine/setup';
 import { getLang, MONTHS, WEEKDAYS, type Lang } from '../i18n';
@@ -36,7 +36,7 @@ export function mapFills(game: GameState, snap: Snapshot, mode: MapMode): Record
       fills[s.code] = heatFill(candColor(game, focus), Math.log1p(effortStock(game, s.code, focus)) / 2.2);
     } else {
       const lean = STATE_BY_CODE[s.code].lean;
-      fills[s.code] = marginFill(lean > 0 ? '#ef4444' : '#3b82f6', lean);
+      fills[s.code] = marginFill(lean > 0 ? REP : DEM, lean);
     }
   }
   return fills;

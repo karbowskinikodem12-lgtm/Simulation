@@ -2,6 +2,7 @@ import type { Effect } from '../engine/effects';
 import type { Candidate, GameState, IssueId, NewsTone, Severity } from '../engine/types';
 import { DISASTER_COAST, RUST_BELT, BORDER } from './states';
 import { L, type LStr } from '../i18n';
+import type { IconName } from './icons';
 
 export interface EventChoice {
   label: LStr;
@@ -18,7 +19,7 @@ export type EventCategory = 'economy' | 'scandal' | 'crisis' | 'endorsement' | '
 export interface EventTemplate {
   id: string;
   category: EventCategory;
-  icon: string;
+  icon: IconName;
   weight: number;
   minProgress?: number;
   maxProgress?: number;
@@ -57,7 +58,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'old_posts',
     category: 'scandal',
-    icon: '📱',
+    icon: 'Smartphone',
     weight: 1.1,
     cooldown: 25,
     target: 'candidate',
@@ -80,7 +81,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'tax_returns',
     category: 'scandal',
-    icon: '🧾',
+    icon: 'ReceiptText',
     weight: 0.8,
     cooldown: 60,
     once: true,
@@ -97,7 +98,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'finance_probe',
     category: 'scandal',
-    icon: '🔍',
+    icon: 'Search',
     weight: 0.6,
     minProgress: 0.2,
     cooldown: 50,
@@ -115,7 +116,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'hot_mic',
     category: 'media',
-    icon: '🎤',
+    icon: 'MicVocal',
     weight: 1,
     cooldown: 20,
     target: 'candidate',
@@ -133,7 +134,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'health_scare',
     category: 'media',
-    icon: '🩺',
+    icon: 'Stethoscope',
     weight: 0.45,
     cooldown: 60,
     once: true,
@@ -151,7 +152,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
     id: 'october_surprise',
     tier: 'major',
     category: 'scandal',
-    icon: '💣',
+    icon: 'Bomb',
     weight: 2.2,
     minProgress: 0.82,
     maxProgress: 0.97,
@@ -176,7 +177,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'union_endorsement',
     category: 'endorsement',
-    icon: '🤝',
+    icon: 'Handshake',
     weight: 0.9,
     cooldown: 40,
     once: true,
@@ -193,7 +194,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'super_pac',
     category: 'opportunity',
-    icon: '🏦',
+    icon: 'PiggyBank',
     weight: 1,
     cooldown: 30,
     target: 'candidate',
@@ -207,7 +208,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'viral_moment',
     category: 'media',
-    icon: '🔥',
+    icon: 'Flame',
     weight: 1,
     cooldown: 15,
     target: 'candidate',
@@ -221,7 +222,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'celebrity_endorsement',
     category: 'endorsement',
-    icon: '⭐',
+    icon: 'Star',
     weight: 0.9,
     cooldown: 20,
     target: 'candidate',
@@ -234,7 +235,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'governor_endorsement',
     category: 'endorsement',
-    icon: '🏛️',
+    icon: 'Landmark',
     weight: 0.9,
     cooldown: 20,
     target: 'candidate',
@@ -248,7 +249,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'leaked_memo',
     category: 'opportunity',
-    icon: '📂',
+    icon: 'FolderOpen',
     weight: 0.8,
     minProgress: 0.15,
     cooldown: 40,
@@ -263,7 +264,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'disinfo',
     category: 'media',
-    icon: '🤖',
+    icon: 'Bot',
     weight: 0.7,
     minProgress: 0.3,
     cooldown: 35,
@@ -281,7 +282,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
     id: 'hurricane',
     tier: 'major',
     category: 'disaster',
-    icon: '🌀',
+    icon: 'Tornado',
     weight: 0.8,
     cooldown: 25,
     target: 'world',
@@ -302,7 +303,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
     id: 'intl_crisis',
     tier: 'major',
     category: 'world',
-    icon: '🌐',
+    icon: 'Globe',
     weight: 0.8,
     cooldown: 30,
     target: 'world',
@@ -321,7 +322,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
     id: 'border_surge',
     tier: 'major',
     category: 'crisis',
-    icon: '🛂',
+    icon: 'IdCard',
     weight: 0.8,
     cooldown: 30,
     target: 'world',
@@ -341,7 +342,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
     id: 'market_crash',
     tier: 'major',
     category: 'economy',
-    icon: '📉',
+    icon: 'TrendingDown',
     weight: 0.5,
     cooldown: 50,
     target: 'world',
@@ -354,7 +355,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'gas_drop',
     category: 'economy',
-    icon: '⛽',
+    icon: 'Fuel',
     weight: 0.5,
     cooldown: 40,
     target: 'world',
@@ -367,7 +368,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
     id: 'scotus',
     tier: 'major',
     category: 'world',
-    icon: '⚖️',
+    icon: 'Scale',
     weight: 0.6,
     cooldown: 45,
     once: true,
@@ -385,7 +386,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'crime_wave',
     category: 'crisis',
-    icon: '🚨',
+    icon: 'Siren',
     weight: 0.6,
     cooldown: 30,
     target: 'world',
@@ -399,7 +400,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'strike',
     category: 'economy',
-    icon: '🏭',
+    icon: 'Factory',
     weight: 0.5,
     cooldown: 40,
     target: 'world',
@@ -418,7 +419,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'wildfires',
     category: 'disaster',
-    icon: '🔥',
+    icon: 'Flame',
     weight: 0.5,
     cooldown: 40,
     target: 'world',
@@ -432,7 +433,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'drug_prices',
     category: 'world',
-    icon: '💊',
+    icon: 'Pill',
     weight: 0.5,
     cooldown: 40,
     target: 'world',
@@ -444,28 +445,28 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   },
 
   // ---------------- minor news (frequent, small effects) ----------------
-  { id: 'podcast', category: 'media', icon: '🎧', weight: 1, cooldown: 8, target: 'candidate', tier: 'minor', targetWeight: (c) => c.stats.media / 50, title: L('{self} błyszczy w popularnym podcaście', '{self} shines on a popular podcast'), text: L('Trzygodzinna rozmowa przyciągnęła miliony słuchaczy, głównie młodych mężczyzn.', 'The three-hour conversation drew millions of listeners, mostly young men.'), tone: 'good', effects: [{ k: 'buzz', t: 'self', v: 0.12 }, { k: 'momentum', t: 'self', v: 0.01 }] },
-  { id: 'aide_gaffe', category: 'media', icon: '🗯️', weight: 1, cooldown: 8, target: 'candidate', tier: 'minor', targetWeight: lowDiscipline, title: L('Kontrowersyjna wypowiedź rzecznika kampanii {self}', 'Controversial remark by {self}\'s campaign spokesperson'), text: L('Rzecznik sztabu musiał przepraszać za lekceważący komentarz w telewizji.', 'The campaign spokesperson had to apologize for a dismissive comment on TV.'), tone: 'bad', effects: [{ k: 'fav', t: 'self', v: -0.7 }] },
-  { id: 'factory', category: 'economy', icon: '🏭', weight: 0.8, cooldown: 10, target: 'world', tier: 'minor', states: ['MI', 'OH', 'PA', 'GA', 'NC', 'AZ', 'TX', 'IN', 'WI', 'TN'], title: L('Nowa fabryka półprzewodników w {state} — 3 tys. miejsc pracy', 'New semiconductor plant in {state} — 3,000 jobs'), text: L('Inwestycja jest prezentowana jako sukces gospodarczy administracji.', 'The investment is touted as an economic win for the administration.'), tone: 'good', effects: [{ k: 'approval', v: 0.4 }, { k: 'econ', field: 'unemployment', v: -0.02 }] },
-  { id: 'mayor_endorse', category: 'endorsement', icon: '🏙️', weight: 1, cooldown: 6, target: 'candidate', tier: 'minor', states: SWING, title: L('Burmistrz dużego miasta w {state} popiera {self}', 'Big-city mayor in {state} endorses {self}'), text: L('Lokalne poparcie może pomóc w mobilizacji wyborców.', 'Local support may help turn out voters.'), tone: 'good', effects: [{ k: 'local', t: 'self', v: 0.015 }] },
-  { id: 'newspaper', category: 'endorsement', icon: '📰', weight: 0.6, cooldown: 12, minProgress: 0.5, target: 'candidate', tier: 'minor', title: L('Redakcja wpływowego dziennika popiera {self}', 'Influential newspaper endorses {self}'), text: L('Kolegium redakcyjne opublikowało długi tekst rekomendujący kandydata.', 'The editorial board published a long piece recommending the candidate.'), tone: 'good', effects: [{ k: 'fav', t: 'self', v: 0.8 }] },
-  { id: 'protest', category: 'world', icon: '✊', weight: 0.7, cooldown: 10, target: 'world', tier: 'minor', states: ['CA', 'NY', 'IL', 'OR', 'WA', 'MN', 'GA', 'PA'], title: L('Duże protesty uliczne w {state}', 'Large street protests in {state}'), text: L('Tysiące ludzi wyszły na ulice. Temat porządku publicznego i praw obywatelskich wraca do mediów.', 'Thousands took to the streets. Public order and civil rights are back in the news.'), effects: [{ k: 'salience', issue: 'social', v: 0.1 }, { k: 'salience', issue: 'security', v: 0.1 }] },
-  { id: 'factcheck', category: 'media', icon: '🔎', weight: 1, cooldown: 8, target: 'candidate', tier: 'minor', targetWeight: lowIntegrity, title: L('Weryfikatorzy faktów punktują {self}', 'Fact-checkers call out {self}'), text: L('Trzy twierdzenia z ostatniego wystąpienia oznaczono jako „mylące”.', 'Three claims from the latest speech were rated “misleading”.'), tone: 'bad', effects: [{ k: 'fav', t: 'self', v: -0.6 }] },
-  { id: 'online_record', category: 'social', icon: '💸', weight: 0.8, cooldown: 10, target: 'candidate', tier: 'minor', targetWeight: (c) => c.stats.grassroots / 50, title: L('Rekordowy dzień zbiórki online {self}', 'Record online fundraising day for {self}'), text: L('Średnia wpłata: 32 dolary. Drobni darczyńcy wciąż są zmobilizowani.', 'Average donation: $32. Small donors are still fired up.'), tone: 'good', effects: [{ k: 'funds', t: 'self', v: 1.5, src: 'small' }, { k: 'enthusiasm', t: 'self', v: 1 }] },
-  { id: 'actor_endorse', category: 'endorsement', icon: '🎬', weight: 0.8, cooldown: 8, target: 'candidate', tier: 'minor', title: L('Znany aktor nagrywa film wspierający {self}', 'Famous actor records a video backing {self}'), text: L('Film obejrzało kilka milionów osób w ciągu doby.', 'The video was viewed by several million people within a day.'), tone: 'good', effects: [{ k: 'buzz', t: 'self', v: 0.15 }] },
-  { id: 'shakeup', category: 'campaign', icon: '🔄', weight: 0.6, cooldown: 20, target: 'candidate', tier: 'minor', targetWeight: (c) => (c.momentum < 0 ? 2 : 0.5), title: L('Zmiany w sztabie {self}', 'Shake-up in {self}\'s campaign'), text: L('Kierownik kampanii odchodzi. Media piszą o napięciach w zespole.', 'The campaign manager is leaving. The press reports tension in the team.'), tone: 'bad', effects: [{ k: 'fav', t: 'self', v: -0.4 }, { k: 'stamina', t: 'self', v: -5 }] },
-  { id: 'football', category: 'campaign', icon: '🏈', weight: 0.7, cooldown: 12, target: 'candidate', tier: 'minor', states: SWING, title: L('{self} na meczu futbolu w {state}', '{self} at a football game in {state}'), text: L('Zdjęcia z trybun rozeszły się po lokalnych mediach.', 'Photos from the stands spread across local media.'), effects: [{ k: 'local', t: 'self', v: 0.01 }, { k: 'buzz', t: 'self', v: 0.05 }] },
-  { id: 'meme', category: 'social', icon: '😂', weight: 0.8, cooldown: 8, target: 'candidate', tier: 'minor', targetWeight: (c) => c.stats.media / 60, title: L('Mem z {self} podbija internet', 'A meme of {self} takes over the internet'), text: L('Nie wiadomo jeszcze, czy to pomoże, czy zaszkodzi.', 'It\'s not yet clear whether it will help or hurt.'), effects: [{ k: 'chance', p: 0.6, yes: [{ k: 'buzz', t: 'self', v: 0.15 }], no: [{ k: 'buzz', t: 'self', v: -0.1 }, { k: 'fav', t: 'self', v: -0.3 }] }] },
-  { id: 'volunteers', category: 'campaign', icon: '🚪', weight: 0.8, cooldown: 8, target: 'candidate', tier: 'minor', states: SWING, targetWeight: (c) => c.stats.grassroots / 50, title: L('Wolontariusze {self} odwiedzili 100 tys. domów w {state}', '{self}\'s volunteers knocked on 100,000 doors in {state}'), text: L('Sztab chwali się rekordowym weekendem w terenie.', 'The campaign boasts of a record weekend in the field.'), tone: 'good', effects: [{ k: 'local', t: 'self', v: 0.012 }, { k: 'enthusiasm', t: 'self', v: 0.5 }] },
-  { id: 'weather_good', category: 'economy', icon: '📈', weight: 0.6, cooldown: 14, target: 'world', tier: 'minor', title: L('Sprzedaż detaliczna rośnie szybciej od oczekiwań', 'Retail sales grow faster than expected'), text: L('Amerykanie wydają więcej — ekonomiści odnotowują poprawę nastrojów.', 'Americans are spending more — economists see improving sentiment.'), tone: 'good', effects: [{ k: 'econ', field: 'gdp', v: 0.1 }, { k: 'approval', v: 0.4 }] },
-  { id: 'housing', category: 'economy', icon: '🏠', weight: 0.6, cooldown: 14, target: 'world', tier: 'minor', title: L('Ceny mieszkań biją kolejny rekord', 'Home prices hit another record'), text: L('Coraz mniej młodych Amerykanów stać na własny dom.', 'Fewer and fewer young Americans can afford a home.'), tone: 'bad', effects: [{ k: 'salience', issue: 'inflation', v: 0.08 }, { k: 'approval', v: -0.3 }] },
-  { id: 'campus', category: 'world', icon: '🎓', weight: 0.5, cooldown: 14, target: 'world', tier: 'minor', title: L('Spór o czesne na uniwersytetach stanowych', 'Fight over tuition at state universities'), text: L('Studenci protestują przeciw podwyżkom opłat.', 'Students protest against fee hikes.'), effects: [{ k: 'salience', issue: 'education', v: 0.12 }] },
+  { id: 'podcast', category: 'media', icon: 'Headphones', weight: 1, cooldown: 8, target: 'candidate', tier: 'minor', targetWeight: (c) => c.stats.media / 50, title: L('{self} błyszczy w popularnym podcaście', '{self} shines on a popular podcast'), text: L('Trzygodzinna rozmowa przyciągnęła miliony słuchaczy, głównie młodych mężczyzn.', 'The three-hour conversation drew millions of listeners, mostly young men.'), tone: 'good', effects: [{ k: 'buzz', t: 'self', v: 0.12 }, { k: 'momentum', t: 'self', v: 0.01 }] },
+  { id: 'aide_gaffe', category: 'media', icon: 'MessageSquareWarning', weight: 1, cooldown: 8, target: 'candidate', tier: 'minor', targetWeight: lowDiscipline, title: L('Kontrowersyjna wypowiedź rzecznika kampanii {self}', 'Controversial remark by {self}\'s campaign spokesperson'), text: L('Rzecznik sztabu musiał przepraszać za lekceważący komentarz w telewizji.', 'The campaign spokesperson had to apologize for a dismissive comment on TV.'), tone: 'bad', effects: [{ k: 'fav', t: 'self', v: -0.7 }] },
+  { id: 'factory', category: 'economy', icon: 'Factory', weight: 0.8, cooldown: 10, target: 'world', tier: 'minor', states: ['MI', 'OH', 'PA', 'GA', 'NC', 'AZ', 'TX', 'IN', 'WI', 'TN'], title: L('Nowa fabryka półprzewodników w {state} — 3 tys. miejsc pracy', 'New semiconductor plant in {state} — 3,000 jobs'), text: L('Inwestycja jest prezentowana jako sukces gospodarczy administracji.', 'The investment is touted as an economic win for the administration.'), tone: 'good', effects: [{ k: 'approval', v: 0.4 }, { k: 'econ', field: 'unemployment', v: -0.02 }] },
+  { id: 'mayor_endorse', category: 'endorsement', icon: 'Building2', weight: 1, cooldown: 6, target: 'candidate', tier: 'minor', states: SWING, title: L('Burmistrz dużego miasta w {state} popiera {self}', 'Big-city mayor in {state} endorses {self}'), text: L('Lokalne poparcie może pomóc w mobilizacji wyborców.', 'Local support may help turn out voters.'), tone: 'good', effects: [{ k: 'local', t: 'self', v: 0.015 }] },
+  { id: 'newspaper', category: 'endorsement', icon: 'Newspaper', weight: 0.6, cooldown: 12, minProgress: 0.5, target: 'candidate', tier: 'minor', title: L('Redakcja wpływowego dziennika popiera {self}', 'Influential newspaper endorses {self}'), text: L('Kolegium redakcyjne opublikowało długi tekst rekomendujący kandydata.', 'The editorial board published a long piece recommending the candidate.'), tone: 'good', effects: [{ k: 'fav', t: 'self', v: 0.8 }] },
+  { id: 'protest', category: 'world', icon: 'HandFist', weight: 0.7, cooldown: 10, target: 'world', tier: 'minor', states: ['CA', 'NY', 'IL', 'OR', 'WA', 'MN', 'GA', 'PA'], title: L('Duże protesty uliczne w {state}', 'Large street protests in {state}'), text: L('Tysiące ludzi wyszły na ulice. Temat porządku publicznego i praw obywatelskich wraca do mediów.', 'Thousands took to the streets. Public order and civil rights are back in the news.'), effects: [{ k: 'salience', issue: 'social', v: 0.1 }, { k: 'salience', issue: 'security', v: 0.1 }] },
+  { id: 'factcheck', category: 'media', icon: 'SearchCheck', weight: 1, cooldown: 8, target: 'candidate', tier: 'minor', targetWeight: lowIntegrity, title: L('Weryfikatorzy faktów punktują {self}', 'Fact-checkers call out {self}'), text: L('Trzy twierdzenia z ostatniego wystąpienia oznaczono jako „mylące”.', 'Three claims from the latest speech were rated “misleading”.'), tone: 'bad', effects: [{ k: 'fav', t: 'self', v: -0.6 }] },
+  { id: 'online_record', category: 'social', icon: 'Banknote', weight: 0.8, cooldown: 10, target: 'candidate', tier: 'minor', targetWeight: (c) => c.stats.grassroots / 50, title: L('Rekordowy dzień zbiórki online {self}', 'Record online fundraising day for {self}'), text: L('Średnia wpłata: 32 dolary. Drobni darczyńcy wciąż są zmobilizowani.', 'Average donation: $32. Small donors are still fired up.'), tone: 'good', effects: [{ k: 'funds', t: 'self', v: 1.5, src: 'small' }, { k: 'enthusiasm', t: 'self', v: 1 }] },
+  { id: 'actor_endorse', category: 'endorsement', icon: 'Clapperboard', weight: 0.8, cooldown: 8, target: 'candidate', tier: 'minor', title: L('Znany aktor nagrywa film wspierający {self}', 'Famous actor records a video backing {self}'), text: L('Film obejrzało kilka milionów osób w ciągu doby.', 'The video was viewed by several million people within a day.'), tone: 'good', effects: [{ k: 'buzz', t: 'self', v: 0.15 }] },
+  { id: 'shakeup', category: 'campaign', icon: 'RefreshCw', weight: 0.6, cooldown: 20, target: 'candidate', tier: 'minor', targetWeight: (c) => (c.momentum < 0 ? 2 : 0.5), title: L('Zmiany w sztabie {self}', 'Shake-up in {self}\'s campaign'), text: L('Kierownik kampanii odchodzi. Media piszą o napięciach w zespole.', 'The campaign manager is leaving. The press reports tension in the team.'), tone: 'bad', effects: [{ k: 'fav', t: 'self', v: -0.4 }, { k: 'stamina', t: 'self', v: -5 }] },
+  { id: 'football', category: 'campaign', icon: 'Trophy', weight: 0.7, cooldown: 12, target: 'candidate', tier: 'minor', states: SWING, title: L('{self} na meczu futbolu w {state}', '{self} at a football game in {state}'), text: L('Zdjęcia z trybun rozeszły się po lokalnych mediach.', 'Photos from the stands spread across local media.'), effects: [{ k: 'local', t: 'self', v: 0.01 }, { k: 'buzz', t: 'self', v: 0.05 }] },
+  { id: 'meme', category: 'social', icon: 'Laugh', weight: 0.8, cooldown: 8, target: 'candidate', tier: 'minor', targetWeight: (c) => c.stats.media / 60, title: L('Mem z {self} podbija internet', 'A meme of {self} takes over the internet'), text: L('Nie wiadomo jeszcze, czy to pomoże, czy zaszkodzi.', 'It\'s not yet clear whether it will help or hurt.'), effects: [{ k: 'chance', p: 0.6, yes: [{ k: 'buzz', t: 'self', v: 0.15 }], no: [{ k: 'buzz', t: 'self', v: -0.1 }, { k: 'fav', t: 'self', v: -0.3 }] }] },
+  { id: 'volunteers', category: 'campaign', icon: 'DoorOpen', weight: 0.8, cooldown: 8, target: 'candidate', tier: 'minor', states: SWING, targetWeight: (c) => c.stats.grassroots / 50, title: L('Wolontariusze {self} odwiedzili 100 tys. domów w {state}', '{self}\'s volunteers knocked on 100,000 doors in {state}'), text: L('Sztab chwali się rekordowym weekendem w terenie.', 'The campaign boasts of a record weekend in the field.'), tone: 'good', effects: [{ k: 'local', t: 'self', v: 0.012 }, { k: 'enthusiasm', t: 'self', v: 0.5 }] },
+  { id: 'weather_good', category: 'economy', icon: 'TrendingUp', weight: 0.6, cooldown: 14, target: 'world', tier: 'minor', title: L('Sprzedaż detaliczna rośnie szybciej od oczekiwań', 'Retail sales grow faster than expected'), text: L('Amerykanie wydają więcej — ekonomiści odnotowują poprawę nastrojów.', 'Americans are spending more — economists see improving sentiment.'), tone: 'good', effects: [{ k: 'econ', field: 'gdp', v: 0.1 }, { k: 'approval', v: 0.4 }] },
+  { id: 'housing', category: 'economy', icon: 'House', weight: 0.6, cooldown: 14, target: 'world', tier: 'minor', title: L('Ceny mieszkań biją kolejny rekord', 'Home prices hit another record'), text: L('Coraz mniej młodych Amerykanów stać na własny dom.', 'Fewer and fewer young Americans can afford a home.'), tone: 'bad', effects: [{ k: 'salience', issue: 'inflation', v: 0.08 }, { k: 'approval', v: -0.3 }] },
+  { id: 'campus', category: 'world', icon: 'GraduationCap', weight: 0.5, cooldown: 14, target: 'world', tier: 'minor', title: L('Spór o czesne na uniwersytetach stanowych', 'Fight over tuition at state universities'), text: L('Studenci protestują przeciw podwyżkom opłat.', 'Students protest against fee hikes.'), effects: [{ k: 'salience', issue: 'education', v: 0.12 }] },
 
   // ---------------- calendar events ----------------
   {
     id: 'vp_pick',
     category: 'campaign',
-    icon: '🤝',
+    icon: 'Handshake',
     weight: 0,
     cooldown: 0,
     target: 'candidate',
@@ -497,7 +498,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'primary_unity',
     category: 'campaign',
-    icon: '🗳️',
+    icon: 'Vote',
     weight: 0,
     cooldown: 0,
     target: 'candidate',
@@ -514,7 +515,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: 'convention',
     category: 'campaign',
-    icon: '🎉',
+    icon: 'PartyPopper',
     weight: 0,
     cooldown: 0,
     target: 'candidate',

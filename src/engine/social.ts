@@ -7,12 +7,13 @@ import type { Rng } from './rng';
 import { clamp } from './util';
 import { pushKeyEvent, pushNews } from './news';
 import { L, type LStr } from '../i18n';
+import type { IconName } from '../data/icons';
 
-export const SOCIAL_STRATEGY_META: Record<SocialStrategy, { label: LStr; icon: string; desc: LStr; engagement: number; viralBonus: number; negativeRisk: number }> = {
-  positive: { label: L('Pozytywny przekaz', 'Positive message'), icon: '☀️', desc: L('Historie wyborców, optymizm. Stabilnie poprawia wizerunek, rzadko się „wykoleja”.', 'Voter stories, optimism. Steadily improves your image and rarely backfires.'), engagement: 3.5, viralBonus: 0, negativeRisk: 0.12 },
-  policy: { label: L('Merytoryka', 'Policy focus'), icon: '📊', desc: L('Wykresy, plany, weryfikacja faktów. Niski zasięg, buduje wiarygodność.', 'Charts, plans, fact-checks. Low reach, builds credibility.'), engagement: 2.4, viralBonus: -0.01, negativeRisk: 0.08 },
-  attack: { label: L('Ataki i memy', 'Attacks & memes'), icon: '🗡️', desc: L('Punktowanie rywala. Duże zasięgi i osłabienie rywala, ale ryzyko kompromitacji.', 'Hitting the opponent. Big reach and a weaker rival, but a risk of embarrassment.'), engagement: 5.2, viralBonus: 0.02, negativeRisk: 0.35 },
-  viral: { label: L('Trendy i rozrywka', 'Trends & entertainment'), icon: '🎬', desc: L('Twórcy internetowi, trendy, humor. Najwyższa szansa na wiral — w obie strony.', 'Creators, trends, humor. The highest chance of going viral — both ways.'), engagement: 6.0, viralBonus: 0.04, negativeRisk: 0.3 },
+export const SOCIAL_STRATEGY_META: Record<SocialStrategy, { label: LStr; icon: IconName; desc: LStr; engagement: number; viralBonus: number; negativeRisk: number }> = {
+  positive: { label: L('Pozytywny przekaz', 'Positive message'), icon: 'Sun', desc: L('Historie wyborców, optymizm. Stabilnie poprawia wizerunek, rzadko się „wykoleja”.', 'Voter stories, optimism. Steadily improves your image and rarely backfires.'), engagement: 3.5, viralBonus: 0, negativeRisk: 0.12 },
+  policy: { label: L('Merytoryka', 'Policy focus'), icon: 'ChartColumn', desc: L('Wykresy, plany, weryfikacja faktów. Niski zasięg, buduje wiarygodność.', 'Charts, plans, fact-checks. Low reach, builds credibility.'), engagement: 2.4, viralBonus: -0.01, negativeRisk: 0.08 },
+  attack: { label: L('Ataki i memy', 'Attacks & memes'), icon: 'Sword', desc: L('Punktowanie rywala. Duże zasięgi i osłabienie rywala, ale ryzyko kompromitacji.', 'Hitting the opponent. Big reach and a weaker rival, but a risk of embarrassment.'), engagement: 5.2, viralBonus: 0.02, negativeRisk: 0.35 },
+  viral: { label: L('Trendy i rozrywka', 'Trends & entertainment'), icon: 'Clapperboard', desc: L('Twórcy internetowi, trendy, humor. Najwyższa szansa na wiral — w obie strony.', 'Creators, trends, humor. The highest chance of going viral — both ways.'), engagement: 6.0, viralBonus: 0.04, negativeRisk: 0.3 },
 };
 
 export function initialSocial(c: Pick<Candidate, 'profile' | 'stats' | 'party'>, rng: Rng): SocialState {

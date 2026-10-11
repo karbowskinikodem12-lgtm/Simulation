@@ -34,7 +34,8 @@ The whole game is available in Polish and English — use the **PL / EN** switch
 | Stan | **Zustand** | minimalny store; silnik pracuje na klonie stanu, UI subskrybuje niemutowalne dane |
 | Mapa | **us-atlas + topojson-client + d3-geo** | prawdziwe granice stanów (Albers USA) renderowane jako SVG |
 | Wykresy | własne lekkie komponenty SVG | pełna kontrola nad wyglądem, zero ciężkich zależności |
-| Styl | CSS z tokenami (ciemny motyw w stylu studia wyborczego), Inter + Barlow Condensed | |
+| Ikony | **lucide-react** | jedyne źródło ikon (w grze nie ma emoji); dane gry przechowują tylko nazwy ikon |
+| Styl | CSS z tokenami (granat/grafit, cienkie linie, oszczędne akcenty partyjne), Inter + Barlow Condensed | |
 
 ## Architektura
 
@@ -58,7 +59,16 @@ src/
     analysis.ts     „dlaczego wygrał”: dekompozycja przewagi w kluczowych stanach na czynniki
     platform.ts     „AI” programów: generator programu i analiza tekstu wpisanego przez gracza
   store/      Zustand: ekran, aktualny stan gry, snapshot, prędkość, akcje UI, zapis w localStorage
-  ui/         ekrany (menu, kreator wyborów, kampania, wieczór wyborczy, wyniki), mapa, wykresy, modale
+  ui/
+    screens/    menu, kreator wyborów, sztab kampanii, wieczór wyborczy, wyniki
+    campaign/   górny pasek, nawigacja boczna, tablica wyników (EV + 270), mapa z osią czasu,
+                harmonogram, panel kontekstowy (stan / działania krajowe) oraz widoki:
+                sondaże, kandydaci, media, gospodarka, finanse
+    map/        mapa USA (us-atlas, Albers USA): wspólne granice rysowane raz, objaśnienia
+                dla małych stanów, wzory „prowadzi” na wieczór wyborczy
+    charts/     wykres liniowy z linią celownika i podpisami końcowymi, pasek głosów elektorskich
+    components/ wspólne elementy (Icon — rejestr ikon Lucide, awatary, modale, profil kandydata)
+  styles/     global.css (tokeny i komponenty), campaign.css, screens.css
 tests/        testy silnika i raport balansu
 ```
 
@@ -76,6 +86,13 @@ Dla każdego stanu i kandydata liczona jest użyteczność:
 - **stan rodzinny**, **wydarzenia lokalne**, **bariera trzeciej partii**.
 
 Udziały liczy wielomianowy logit (softmax). Gracz widzi tylko sondaże, a te mają ukryty, skorelowany błąd systematyczny, który ujawnia się dopiero w wieczór wyborczy.
+
+## Interfejs (wersja 3)
+
+- **Sztab kampanii**: górny pasek (data, odliczanie, faza, sterowanie czasem, fundusze, kondycja), nawigacja boczna (Mapa, Sondaże, Kandydaci, Media, Gospodarka, Finanse), tablica wyników w stylu telewizyjnym z progiem 270 i ocenami stanów, panel kontekstowy po prawej i siedmiodniowy harmonogram u dołu.
+- **Mapa**: dokładne granice stanów z us-atlas, podświetlenie i zaznaczenie stanu, warstwy (sondaże, szanse, Twoja kampania, historyczne), znacznik najbliższej wizyty kandydata.
+- **Wieczór wyborczy**: zegar ET, tempo 1×/3×/8×, tablica z głosami elektorskimi i wyraźnym progiem 270, mapa na żywo (rozstrzygnięte / prowadzi / lokale zamknięte / głosowanie trwa), komunikaty „PROJEKCJA” dla każdego stanu, lista kluczowych stanów z odsetkiem policzonych głosów i ekran zwycięzcy.
+- Skróty: spacja — pauza, 1–3 — prędkość (w debatach i decyzjach: wybór odpowiedzi), Esc — zamknięcie panelu.
 
 ## Co nowego w wersji 2 (realistyczna symulacja)
 
