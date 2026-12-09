@@ -150,8 +150,19 @@ Physics (all in `drift/index.html`, fixed 2400 Hz step):
 
 - **Driver aids:** ABS (on by default) and optional traction control.
 
-Locations: the free lot (skidpad circles, slalom, cone rings) and an **easy track**, a wide 665 m circuit with kerbs, lap timer, track limits, best-lap memory and a minimap.
+Locations: the free lot (skidpad circles, slalom, cone rings) and four circuits around it, each with kerbs, a lap timer, track limits, a per-track best lap and a minimap:
+- **Easy Track**: wide (14 m), 665 m, flowing.
+- **Harbor Loop**: medium, 710 m, esses and a hairpin.
+- **Canyon Knot**: hard, narrow (10 m), 843 m, technical with tight hairpins.
+- **Speedbowl**: fast, wide (18 m), 842 m, long sweepers.
 
-Controls: W/S throttle & brake, A/D steer, Space handbrake, C clutch, E/Q shift, M auto/manual, T lot/track, V camera, R reset, H settings. Gamepad supported.
+**Races:** pick a track on the start screen, then choose 0 (solo time trial), 1, 3 or 5 opponents, the AI level (Easy, Normal, Hard) and 1, 3 or 5 laps.
+- The AI cars use the same physics as yours, with an LSD and traction control.
+- Each driver follows a lane with pure-pursuit steering, and takes its speed from the corner curvature and the braking room before each corner. It moves over to pass and gives room alongside.
+- A stuck or lost AI car respawns on the track.
+- Cars collide with each other.
+- Races have a 3-2-1 countdown grid start (you start at the back), live position and lap display, and a results screen.
+
+Controls: W/S throttle & brake, A/D steer, Space handbrake, C clutch, E/Q shift, M auto/manual, T next track, V camera, R reset, H settings. Gamepad supported.
 
 Touch (phones/tablets, shown automatically): drag on the left half to steer (analog; let go and the wheels self-align), GAS / BRAKE / HANDBRAKE / CLUTCH buttons on the right, MENU / CAM / RESET / TRACK along the top. Landscape works best.

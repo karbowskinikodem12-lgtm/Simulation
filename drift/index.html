@@ -98,6 +98,28 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
 #tHb{width:110px;height:72px;background:rgba(200,150,20,.7)}
 #rotate{display:none;position:absolute;left:50%;top:44%;transform:translateX(-50%);background:#000;border:2px solid #fffbea;padding:8px 12px;font-size:20px;color:#fffbea;white-space:nowrap}
 @media (orientation:portrait){#rotate{display:block}}
+#trackPick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+#trackPick button{background:#000;color:var(--ink);border:2px solid var(--line);padding:10px 8px;text-align:left;cursor:pointer;min-height:64px}
+#trackPick button b{display:block;font:11px "Press Start 2P",monospace;margin-bottom:6px}
+#trackPick button span{font:18px VT323,monospace;color:var(--dim)}
+#trackPick button.on{border-color:var(--warn);background:#2a2412}
+#trackPick button.on b{color:var(--warn)}
+.raceSet{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:10px;margin-top:12px}
+.raceSet label{display:block;font-size:18px;color:var(--dim);margin-bottom:4px}
+#raceBox{margin-bottom:8px}
+#rPos{font-size:34px;color:var(--warn)}
+#rPos small{font-size:18px;color:var(--dim)}
+#resList{list-style:none;padding:0;margin:14px 0 0}
+#resList li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-bottom:2px solid #222;font-size:22px}
+#resList li.me{background:#2a2412;color:var(--warn)}
+#resList li b{font:14px "Press Start 2P",monospace;width:28px}
+#resList li i{width:22px;height:12px;border:2px solid #fffbea}
+#resList li span{flex:1}
+#resList li em{font-style:normal;color:var(--dim)}
+@media (max-width:760px){#trackPick{grid-template-columns:repeat(2,1fr)}.raceSet{grid-template-columns:1fr}}
+@media (max-height:520px){#trackPick{grid-template-columns:repeat(4,1fr);gap:6px}#trackPick button{min-height:0;padding:8px 6px}#trackPick button span{display:none}#trackPick button b{margin:0;font-size:9px}.raceSet{grid-template-columns:2fr 1.3fr 1fr;gap:6px;margin-top:8px}.raceSet label{font-size:16px;margin-bottom:2px}.seg button{min-height:34px;padding:4px}}
+body.touch #raceBox:not(.hidden) ~ #lapBox,body.touch #raceBox:not(.hidden) ~ #map{display:none}
+body.touch #rPos{font-size:24px}
 @media (max-height:520px){.card{padding:16px 18px}.card h1{font-size:26px}#start .card p:not(.keep),#start .keys,#start h2{display:none}button.go{margin-top:12px}}
 body.touch #hint,body.touch #left{display:none}
 body.touch #score,body.touch #right,body.touch #tr,body.touch #flash{pointer-events:none}
@@ -124,12 +146,13 @@ body.touch #tPedals .man{display:none}body.touch.manual #tPedals .man{display:bl
 </div>
 <div id="flash"></div>
 <div id="tr" class="panel">
+  <div id="raceBox" class="hidden"><div id="rPos" class="num">P1</div><div class="lbl" id="rLap">lap 1/3</div></div>
   <div id="lapBox"><div class="lbl" id="lapN">lap</div><div id="lapT" class="num">0:00.00</div>
   <div class="lbl">last <b id="lapL" class="num">–</b> · best <b id="lapB" class="num">–</b></div></div>
   <canvas id="map" width="360" height="300" aria-label="Minimap"></canvas>
 </div>
 
-<div id="hint" class="panel"><kbd>H</kbd> settings &amp; controls · <kbd>R</kbd> reset · <kbd>V</kbd> camera · <kbd>T</kbd> track <span id="pad"></span></div>
+<div id="hint" class="panel"><kbd>H</kbd> settings &amp; controls · <kbd>R</kbd> reset · <kbd>V</kbd> camera · <kbd>T</kbd> next track <span id="pad"></span></div>
 
 <div id="left">
   <div id="wheelBox" class="panel">
@@ -201,14 +224,31 @@ body.touch #tPedals .man{display:none}body.touch.manual #tPedals .man{display:bl
       <div><span><kbd>M</kbd></span> auto / manual gears</div>
       <div><span><kbd>V</kbd></span> camera</div>
       <div><span><kbd>R</kbd></span> reset car</div>
-      <div><span><kbd>T</kbd></span> free lot / easy track</div>
+      <div><span><kbd>T</kbd></span> next track</div>
       <div><span><kbd>H</kbd> <kbd>Esc</kbd></span> settings</div>
     </div>
     <p class="keep" style="font-size:18px;color:var(--dim)">On a phone or tablet: drag on the left half of the screen to steer; GAS, BRAKE and HANDBRAKE are on the right.</p>
     <p style="font-size:18px;color:var(--dim)">Gamepad works too: left stick steer, RT throttle, LT brake, A handbrake, X clutch, RB / LB shift, Y reset.</p>
-    <button class="go" id="goBtn">FREE LOT</button>
-    <button class="go" id="goTrack" style="margin-left:8px;background:#ffd23f;color:#000">EASY TRACK</button>
+    <h2 class="keep">Race</h2>
+    <div id="trackPick"></div>
+    <div class="raceSet">
+      <div><label>Opponents</label><div class="seg" id="segOpp"><button data-v="0">0 · solo</button><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
+      <div><label>AI level</label><div class="seg" id="segAi"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
+      <div><label>Laps</label><div class="seg" id="segLaps"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
+    </div>
+    <button class="go" id="goTrack" style="background:#ffd23f;color:#000">RACE</button>
+    <button class="go" id="goBtn" style="margin-left:8px">FREE LOT</button>
     <p class="keep" style="font-size:18px;color:var(--dim)">Switch any time with <kbd>T</kbd>. Grass is slippery, buildings and trees are solid.</p>
+  </div>
+</div>
+
+<div id="results" class="overlay hidden">
+  <div class="card panel" style="max-width:520px">
+    <h1>RESULTS</h1>
+    <p id="resTrack" class="keep" style="color:var(--dim)"></p>
+    <ol id="resList"></ol>
+    <button class="go" id="resAgain" style="background:#ffd23f;color:#000">RACE AGAIN</button>
+    <button class="go" id="resMenu" style="margin-left:8px">MENU</button>
   </div>
 </div>
 
@@ -240,9 +280,10 @@ body.touch #tPedals .man{display:none}body.touch.manual #tPedals .man{display:bl
       <div><span><kbd>C</kbd></span> clutch</div>
       <div><span><kbd>E</kbd> <kbd>Q</kbd></span> shift</div>
       <div><span><kbd>M</kbd> <kbd>V</kbd> <kbd>R</kbd></span> gears · camera · reset</div>
-      <div><span><kbd>T</kbd></span> free lot / easy track</div>
+      <div><span><kbd>T</kbd></span> next track</div>
     </div>
-    <button class="go" id="closeSet">BACK TO THE LOT</button>
+    <button class="go" id="closeSet">BACK TO DRIVING</button>
+    <button class="go" id="menuBtn" style="background:#ffd23f;color:#000;margin-left:8px">MAIN MENU</button>
     <button class="go" id="defSet" style="background:transparent;border:1px solid var(--line);margin-left:8px">Defaults</button>
   </div>
 </div>
@@ -260,7 +301,7 @@ const $ = id => document.getElementById(id);
 
 const dbg = { manual: false, steer: null };
 /* ---------------- settings ---------------- */
-const DEFAULTS = { align: 85, sens: 85, lock: 55, rate: 100, gripR: 100, pow: 100, diff: 'welded', trans: 'auto', hbClutch: '1', tc: '0', abs: '1', unit: 'kmh', snd: '1', pixel: 3, palette: 'retro', camRot: '0' };
+const DEFAULTS = { align: 85, sens: 85, lock: 55, rate: 100, gripR: 100, pow: 100, diff: 'welded', trans: 'auto', hbClutch: '1', tc: '0', abs: '1', unit: 'kmh', snd: '1', pixel: 3, palette: 'retro', camRot: '0', opp: '3', ai: 'normal', laps: '3' };
 let S = { ...DEFAULTS };
 try { Object.assign(S, JSON.parse(localStorage.getItem('driftlab.settings') || '{}')); } catch (e) {}
 let best = 0;
@@ -292,24 +333,25 @@ function shape(s, tail) {
 }
 const WP = [[C.a, C.tw], [C.a, -C.tw], [-C.b, C.tw], [-C.b, -C.tw]]; // FL FR RL RR (x fwd, y left)
 
-const car = {
-  x: 0, y: 0, psi: 0, vx: 0, vy: 0, r: 0,
-  w: [0, 0, 0, 0], rot: [0, 0, 0, 0], steer: 0, dL: 0, dR: 0,
-  eng: C.idle * RPM, gear: 2, clutch: 1, ax: 0, ay: 0,
-  Fz: [0, 0, 0, 0], s: [0, 0, 0, 0], sv: [0, 0, 0, 0], k: [0, 0, 0, 0], abs: [1, 1, 1, 1], mu: [1, 1, 1, 1], tq: 0, tcCut: 1,
-  shiftT: 0, shiftDir: 0, clRamp: 1, limT: 0, revT: 0,
-};
+function newCar() {
+  return {
+    x: 0, y: 0, psi: 0, vx: 0, vy: 0, r: 0,
+    w: [0, 0, 0, 0], rot: [0, 0, 0, 0], steer: 0, dL: 0, dR: 0,
+    eng: C.idle * RPM, gear: 2, clutch: 1, ax: 0, ay: 0,
+    Fz: [0, 0, 0, 0], s: [0, 0, 0, 0], sv: [0, 0, 0, 0], k: [0, 0, 0, 0], abs: [1, 1, 1, 1], mu: [1, 1, 1, 1], tq: 0, tcCut: 1,
+    shiftT: 0, shiftDir: 0, clRamp: 1, limT: 0, revT: 0, shiftCool: 0,
+    ctl: { thr: 0, brk: 0, hb: 0, clutch: 0 }, // input to the physics (already filtered)
+    marks: [null, null, null, null], ti: -1, laps: 0, half: false, prog: 0, done: false, finT: 0,
+  };
+}
+const car = newCar();
 function resetCar() {
-  Object.assign(car, { x: 0, y: -8, psi: Math.PI / 2, vx: 0, vy: 0, r: 0, steer: 0, eng: C.idle * RPM, gear: 2, ax: 0, ay: 0, shiftT: 0, clRamp: 1, limT: 0 });
-  car.w.fill(0);
+  stopCar(car, 0, -8, Math.PI / 2);
   combo = 0; driftT = 0; mult = 1;
 }
+const ctl = car.ctl;
 
-// input to the physics (already filtered)
-const ctl = { thr: 0, brk: 0, hb: 0, clutch: 0 };
-
-function physStep(h) {
-  const c = car;
+function physStep(c, ctl, set, h) {
   const cs = Math.cos(c.psi), sn = Math.sin(c.psi);
   const vx = c.vx * cs + c.vy * sn, vy = -c.vx * sn + c.vy * cs;
   const L = C.a + C.b, mg = C.m * G;
@@ -333,7 +375,7 @@ function physStep(h) {
   c.dL = Math.sign(d) * (d > 0 ? dIn : dOut);
   c.dR = Math.sign(d) * (d > 0 ? dOut : dIn);
 
-  const muR = C.muF * S.gripR / 100;
+  const muR = C.muF * set.gripR / 100;
   let Fxc = 0, Fyc = 0, Tz = 0;
   const Tt = [0, 0, 0, 0];
   for (let i = 0; i < 4; i++) {
@@ -365,11 +407,11 @@ function physStep(h) {
   let thr = ctl.thr;
   // optional traction control: trims throttle when the rear wheels spin past ~12% slip
   const kr = (c.k[2] + c.k[3]) / 2;
-  c.tcCut = S.tc === '1' ? approach(c.tcCut, clamp(1 - (kr - 0.12) * 6, 0.1, 1), h * 12) : 1;
+  c.tcCut = set.tc === '1' ? approach(c.tcCut, clamp(1 - (kr - 0.12) * 6, 0.1, 1), h * 12) : 1;
   thr *= c.tcCut;
   if (c.limT > 0) { c.limT -= h; thr = 0; }
   else if (rpm > C.limiter) { c.limT = 0.045; thr = 0; }
-  let Te = thr * torqueCurve(rpm) * S.pow / 100 - (1 - thr) * (14 + rpm * 0.0062);
+  let Te = thr * torqueCurve(rpm) * set.pow / 100 - (1 - thr) * (14 + rpm * 0.0062);
   if (rpm < C.idle) Te += (C.idle - rpm) * 0.25;
   c.tq = Te;
   const ratio = C.gears[c.gear] * C.fin;
@@ -386,7 +428,7 @@ function physStep(h) {
 
   // differential
   let TL = Tt[2] + Tc * ratio / 2, TR = Tt[3] + Tc * ratio / 2;
-  const lock = S.diff === 'welded' ? Infinity : S.diff === 'lsd' ? C.lsdPre + C.lsdRamp * Math.abs(Tc * ratio) : 0;
+  const lock = set.diff === 'welded' ? Infinity : set.diff === 'lsd' ? C.lsdPre + C.lsdRamp * Math.abs(Tc * ratio) : 0;
   if (lock > 0) {
     let Tx = ((c.w[2] - c.w[3]) / h + (TL - TR) / C.Iw) / (2 / C.Iw);
     Tx = clamp(Tx, -lock, lock);
@@ -397,7 +439,7 @@ function physStep(h) {
   // brakes never reverse a wheel: they pull omega toward zero
   for (let i = 0; i < 4; i++) {
     // ABS: release a wheel's service brake when it starts to lock (the handbrake is never modulated)
-    c.abs[i] = S.abs === '1' ? approach(c.abs[i], c.k[i] < -0.13 ? 0.15 : 1, h * 40) : 1;
+    c.abs[i] = set.abs === '1' ? approach(c.abs[i], c.k[i] < -0.13 ? 0.15 : 1, h * 40) : 1;
     const dw = ((i < 2 ? C.brakeF : C.brakeR) * ctl.brk * c.abs[i] + (i < 2 ? 0 : C.hand * ctl.hb)) * h / C.Iw;
     c.w[i] = Math.abs(c.w[i]) <= dw ? 0 : c.w[i] - Math.sign(c.w[i]) * dw;
     c.rot[i] += c.w[i] * h;
@@ -431,8 +473,9 @@ addEventListener('keydown', e => {
   if (!started) return;
   if (e.code === 'KeyH' || e.code === 'Escape') toggleSettings();
   if (paused) return;
-  if (e.code === 'KeyR') setLocation(trackMode);
-  if (e.code === 'KeyT') { setLocation(!trackMode); flash(trackMode ? 'EASY TRACK' : 'FREE LOT', '#fff'); }
+  if (e.code === 'KeyR') { if (race.on) respawnOnTrack(car); else setLocation(loc); }
+  if (e.code === 'KeyT') { const n = loc + 1 >= TRACKS.length ? -1 : loc + 1; if (race.on && n >= 0) startRace(n); else setLocation(n); flash(locName(n), '#fff'); }
+  if (e.code === 'Enter' && race.on && !$('results').classList.contains('hidden')) startRace(loc);
   if (e.code === 'KeyV') { camMode = (camMode + 1) % 4; flash(['TOP-DOWN', 'CHASE', 'FAR CHASE', 'IN-CAR'][camMode], '#fff'); }
   if (e.code === 'KeyM') { S.trans = S.trans === 'auto' ? 'manual' : 'auto'; save(); syncSettings(); flash(S.trans === 'auto' ? 'AUTO' : 'MANUAL', '#fff'); }
   if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') shift(1);
@@ -497,7 +540,7 @@ function pollPad() {
   if (started && !paused) {
     if (pressed(5)) shift(1);
     if (pressed(4)) shift(-1);
-    if (pressed(3)) setLocation(trackMode);
+    if (pressed(3)) { if (race.on) respawnOnTrack(car); else setLocation(loc); }
     if (pressed(8)) camMode = (camMode + 1) % 4;
   }
   if (pressed(9) && started) toggleSettings();
@@ -759,12 +802,10 @@ const blocks = []; // collision AABBs {x0,x1,y0,y1}
   }
 }
 // car model (forward = +x, left = -z in three)
-const wheelMeshes = [];
-let brakeLightMat;
-function buildCar() {
+function buildCar(color) {
   const root = new THREE.Group(), body = new THREE.Group();
   root.add(body);
-  const paint = new THREE.MeshLambertMaterial({ color: 0xe0362a });
+  const paint = new THREE.MeshLambertMaterial({ color });
   const dark = new THREE.MeshLambertMaterial({ color: 0x1c1d20 });
   const glass = new THREE.MeshLambertMaterial({ color: 0x1e3346 });
   const stripeM = new THREE.MeshLambertMaterial({ color: 0xf4f1e6 });
@@ -791,20 +832,21 @@ function buildCar() {
   add(new THREE.BoxGeometry(0.1, 0.24, 0.05), dark, -2.0, 0.96, -0.55);
   const head = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4dd, emissiveIntensity: 1.6 });
   add(new THREE.BoxGeometry(0.06, 0.1, 0.36), head, 2.15, 0.66, 0.6); add(new THREE.BoxGeometry(0.06, 0.1, 0.36), head, 2.15, 0.66, -0.6);
-  brakeLightMat = new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff1a10, emissiveIntensity: 0.6 });
-  add(new THREE.BoxGeometry(0.06, 0.1, 0.42), brakeLightMat, -2.2, 0.68, 0.6); add(new THREE.BoxGeometry(0.06, 0.1, 0.42), brakeLightMat, -2.2, 0.68, -0.6);
+  const brake = new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff1a10, emissiveIntensity: 0.6 });
+  add(new THREE.BoxGeometry(0.06, 0.1, 0.42), brake, -2.2, 0.68, 0.6); add(new THREE.BoxGeometry(0.06, 0.1, 0.42), brake, -2.2, 0.68, -0.6);
   // wheels
   const tireG = new THREE.CylinderGeometry(C.R, C.R, 0.235, 28); tireG.rotateX(Math.PI / 2);
   const rimG = new THREE.CylinderGeometry(0.205, 0.205, 0.245, 18); rimG.rotateX(Math.PI / 2);
   const spokeG = new THREE.BoxGeometry(0.38, 0.05, 0.25);
   const tireM = new THREE.MeshLambertMaterial({ color: 0x18191b });
+  const wheels = [];
   for (let i = 0; i < 4; i++) {
     const [px, py] = WP[i];
     const pivot = new THREE.Group(); pivot.position.set(px, C.R, -py * 1.02);
     const spin = new THREE.Group(); pivot.add(spin);
     add(tireG, tireM, 0, 0, 0, spin); add(rimG, chrome, 0, 0, 0, spin);
     for (let j = 0; j < 3; j++) { const sp = add(spokeG, dark, 0, 0, 0, spin); sp.rotation.z = j * Math.PI / 3; }
-    root.add(pivot); wheelMeshes.push({ pivot, spin });
+    root.add(pivot); wheels.push({ pivot, spin });
   }
   // contact shadow
   const sc = document.createElement('canvas'); sc.width = sc.height = 128;
@@ -812,12 +854,12 @@ function buildCar() {
   gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sg.fillStyle = gr; sg.fillRect(0, 0, 128, 128);
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 2.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.015; root.add(blob);
-  return { root, body };
+  return { root, body, wheels, brake };
 }
-const carGfx = buildCar(); scene.add(carGfx.root);
+car.gfx = buildCar(0xe0362a); scene.add(car.gfx.root);
 
 // tire smoke: one point cloud with soft round sprites
-const SMOKE = 700;
+const SMOKE = 1100;
 const sPos = new Float32Array(SMOKE * 3), sSize = new Float32Array(SMOKE), sAlpha = new Float32Array(SMOKE);
 const sVel = new Float32Array(SMOKE * 3), sAge = new Float32Array(SMOKE).fill(99), sLife = new Float32Array(SMOKE);
 const smokeGeo = new THREE.BufferGeometry();
@@ -867,9 +909,8 @@ skidGeo.setIndex(new THREE.BufferAttribute(kIdx, 1));
 const skidMesh = new THREE.Mesh(skidGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
 skidMesh.frustumCulled = false; scene.add(skidMesh);
 let skidN = 0, skidDirty = false;
-const lastMark = [null, null, null, null];
-function addSkid(i, x, z, dx, dz, a) {
-  const prev = lastMark[i];
+function addSkid(c, i, x, z, dx, dz, a) {
+  const lastMark = c.marks, prev = lastMark[i];
   if (!prev) { lastMark[i] = { x, z, dx, dz, a }; return; }
   if ((x - prev.x) ** 2 + (z - prev.z) ** 2 < 0.09) return;
   const q = skidN % SKID, v = q * 4, w = 0.12;
@@ -903,9 +944,9 @@ let placeCone;
   for (const [x, y] of [[-70, 10], [-70, 20], [-80, 15], [-60, 15]]) place(x, y);
 }
 function updateCones(dt) {
-  const cs = Math.cos(car.psi), sn = Math.sin(car.psi);
   for (const k of cones) {
-    if (!k.hit || k.hz > 0 || Math.abs(k.vx) + Math.abs(k.vy) > 0.05) {
+    if (!k.hit || k.hz > 0 || Math.abs(k.vx) + Math.abs(k.vy) > 0.05) for (const car of cars) {
+      const cs = Math.cos(car.psi), sn = Math.sin(car.psi);
       const dx = k.x - car.x, dy = k.y - car.y;
       if (dx * dx + dy * dy < 12) {
         const lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
@@ -916,7 +957,7 @@ function updateCones(dt) {
             const ox = Math.abs(ly) > 0.8 ? -sn * Math.sign(ly) : cs * Math.sign(lx), oy = Math.abs(ly) > 0.8 ? cs * Math.sign(ly) : sn * Math.sign(lx);
             k.vx = pvx * 1.15 + ox * 1.5; k.vy = pvy * 1.15 + oy * 1.5; k.vz = 1.5 + sp * 0.18;
             k.spin = (Math.random() - 0.5) * 14; k.tiltDir = Math.atan2(k.vy, k.vx);
-            if (!k.hit && combo > 0) { mult = 1; driftT = 0; flash('CONE', '#ff8a3d'); }
+            if (!k.hit && combo > 0 && car === cars[0]) { mult = 1; driftT = 0; flash('CONE', '#ff8a3d'); }
             k.hit = true;
           }
         }
@@ -935,13 +976,23 @@ function updateCones(dt) {
 }
 function resetCones() { for (const k of cones) { Object.assign(k, { x: k.home[0], y: k.home[1], hz: 0, vx: 0, vy: 0, vz: 0, tilt: 0, hit: false }); k.g.position.copy(P3(k.x, k.y)); k.g.rotation.set(0, 0, 0); } }
 
-/* ---------------- easy track ---------------- */
-// a wide (14 m), flowing circuit south of the lot; centreline is a closed Catmull-Rom spline
-const TW = 7; // half width
-const trk = (() => {
-  const raw = [[0, 0], [80, 0], [130, 15], [150, 55], [130, 95], [85, 105], [50, 85], [10, 95], [-40, 110], [-95, 95], [-120, 55], [-105, 15], [-60, 0]];
-  const curve = new THREE.CatmullRomCurve3(raw.map(([x, y]) => new THREE.Vector3(x, y - 330, 0)), true, 'centripetal');
-  const len = curve.getLength(), N = Math.round(len / 2);
+/* ---------------- tracks ---------------- */
+// Every circuit is a closed centripetal Catmull-Rom spline sampled every ~2 m; sample 0 is the start line.
+// All of them exist in the world at once, spread around the lot, so you can also just drive between them.
+const TRACK_DEFS = [
+  { id: 'easy', name: 'EASY TRACK', tag: 'easy · wide and flowing', tw: 7, ox: 0, oy: -330, col: '#36393e',
+    raw: [[0, 0], [80, 0], [130, 15], [150, 55], [130, 95], [85, 105], [50, 85], [10, 95], [-40, 110], [-95, 95], [-120, 55], [-105, 15], [-60, 0]] },
+  { id: 'harbor', name: 'HARBOR LOOP', tag: 'medium · esses and a hairpin', tw: 6, ox: 340, oy: 20, col: '#3c3b38',
+    raw: [[0, -72], [70, -66], [110, -42], [116, -2], [92, 24], [52, 20], [26, 40], [40, 74], [20, 100], [-30, 102], [-62, 78], [-56, 42], [-86, 20], [-114, -12], [-112, -52], [-80, -70]] },
+  { id: 'canyon', name: 'CANYON KNOT', tag: 'hard · narrow and technical', tw: 5, ox: -350, oy: 0, col: '#3e3934',
+    raw: [[10, -90], [62, -86], [86, -66], [78, -42], [50, -38], [20, -48], [-6, -30], [8, -4], [56, 2], [84, 26], [76, 60], [44, 70], [26, 46], [-4, 40], [-20, 70], [-50, 90], [-84, 76], [-90, 42], [-68, 16], [-94, -14], [-100, -60], [-66, -88]] },
+  { id: 'speed', name: 'SPEEDBOWL', tag: 'fast · long sweepers', tw: 9, ox: 0, oy: 300, col: '#33363b',
+    raw: [[0, -62], [120, -60], [165, -32], [172, 18], [142, 56], [70, 72], [0, 86], [-70, 72], [-142, 56], [-172, 18], [-165, -32], [-120, -60]] },
+];
+function makeTrack(def, index) {
+  const TW = def.tw;
+  const curve = new THREE.CatmullRomCurve3(def.raw.map(([x, y]) => new THREE.Vector3(x + def.ox, y + def.oy, 0)), true, 'centripetal');
+  const len = curve.getLength(), N = Math.round(len / 2), ds = len / N;
   const pts = curve.getSpacedPoints(N).slice(0, N);
   const px = [], py = [], tx = [], ty = [], kv = [];
   for (let i = 0; i < N; i++) { px.push(pts[i].x); py.push(pts[i].y); }
@@ -952,76 +1003,102 @@ const trk = (() => {
   }
   for (let i = 0; i < N; i++) { // curvature from heading change over +-3 samples
     const a = (i - 3 + N) % N, b = (i + 3) % N;
-    kv.push(wrapA(Math.atan2(ty[b], tx[b]) - Math.atan2(ty[a], tx[a])) / 12);
+    kv.push(wrapA(Math.atan2(ty[b], tx[b]) - Math.atan2(ty[a], tx[a])) / (6 * ds));
   }
-  return { N, len, px, py, tx, ty, kv };
-})();
+  const bx0 = Math.min(...px), bx1 = Math.max(...px), by0 = Math.min(...py), by1 = Math.max(...py);
+  // 1 m surface grid around the circuit: 1 = tarmac or kerb, 0 = grass
+  const R = TW + 1.6, M = 14;
+  const g = { x0: Math.floor(bx0 - TW - M), y0: Math.floor(by0 - TW - M) };
+  g.w = Math.ceil(bx1 + TW + M) - g.x0; g.h = Math.ceil(by1 + TW + M) - g.y0;
+  g.a = new Uint8Array(g.w * g.h);
+  for (let i = 0; i < N; i++) {
+    for (let gy = Math.floor(py[i] - R - g.y0); gy <= Math.ceil(py[i] + R - g.y0); gy++)
+      for (let gx = Math.floor(px[i] - R - g.x0); gx <= Math.ceil(px[i] + R - g.x0); gx++) {
+        const cx = g.x0 + gx + 0.5 - px[i], cy = g.y0 + gy + 0.5 - py[i];
+        if (cx * cx + cy * cy < R * R) g.a[gy * g.w + gx] = 1;
+      }
+  }
+  const bestKey = index === 0 ? 'driftlab.bestLap' : 'driftlab.bestLap.' + def.id;
+  return { ...def, index, TW, N, len, ds, px, py, tx, ty, kv, bx0, bx1, by0, by1, g, bestKey };
+}
+const TRACKS = TRACK_DEFS.map(makeTrack);
+let trk = TRACKS[0];
+
+// track surfaces, lines, kerbs, start gantry and cones
 {
-  const { N, px, py, tx, ty, kv } = trk;
-  // ribbon between two lateral offsets, optionally only where pred(i) holds
-  const ribbon = (o0, o1, h, mat, pred, colorAt) => {
-    const pos = [], col = [], uv = [], idx = [];
-    let d = 0;
-    for (let i = 0; i <= N; i++) {
-      const k = i % N, nx = -ty[k], ny = tx[k];
-      if (i > 0) d += Math.hypot(px[k] - px[(i - 1) % N], py[k] - py[(i - 1) % N]);
-      for (const o of [o0, o1]) { pos.push(px[k] + nx * o, h, -(py[k] + ny * o)); uv.push(o === o0 ? 0 : 1, d / 14); }
-      if (colorAt) { const c = colorAt(k); col.push(...c, ...c); }
-      if (i > 0 && (!pred || pred(k))) { const v = i * 2; idx.push(v - 2, v, v - 1, v - 1, v, v + 1); }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    if (colorAt) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); return m;
-  };
-  const trackTex = asphaltTexture('#36393e');
-  const off = { polygonOffset: true, polygonOffsetFactor: -1 };
-  ribbon(-TW, TW, 0.006, new THREE.MeshLambertMaterial({ map: trackTex, ...off }));
   const white = new THREE.MeshLambertMaterial({ color: 0xeeeeea, polygonOffset: true, polygonOffsetFactor: -3 });
-  ribbon(TW - 0.5, TW - 0.25, 0.01, white); ribbon(-TW + 0.25, -TW + 0.5, 0.01, white);
-  // red/white kerbs on the corners, on whichever side is the inside of the bend
   const kerbTex = pixTex(2, g => { g.fillStyle = '#d8241c'; g.fillRect(0, 0, 2, 1); g.fillStyle = '#f2f0e8'; g.fillRect(0, 1, 2, 1); });
   kerbTex.repeat.set(1, 3.5); // 2 m blocks along the kerb
   const kerbMat = new THREE.MeshLambertMaterial({ map: kerbTex, polygonOffset: true, polygonOffsetFactor: -3 });
-  const stripe = null;
-  ribbon(TW, TW + 1.3, 0.03, kerbMat, k => kv[k] > 0.012, stripe);    // left side = inside of a left-hander
-  ribbon(-TW - 1.3, -TW, 0.03, kerbMat, k => kv[k] < -0.012, stripe); // right side = inside of a right-hander
-  // start / finish chequers across the track at sample 0
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 32;
-  const g = cv.getContext('2d');
-  for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#eee'; g.fillRect(i * 16, j * 16, 16, 16); }
+  const cg = cv.getContext('2d');
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { cg.fillStyle = (i + j) % 2 ? '#111' : '#eee'; cg.fillRect(i * 16, j * 16, 16, 16); }
   const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace;
-  const sf = new THREE.Mesh(new THREE.PlaneGeometry(2 * TW, 1.75), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -4 }));
-  sf.rotation.order = 'YXZ'; sf.rotation.y = Math.atan2(ty[0], tx[0]); sf.rotation.x = -Math.PI / 2; sf.rotation.z = Math.PI / 2;
-  sf.position.copy(P3(px[0], py[0], 0.014)); scene.add(sf);
-  // gantry posts at the line
-  const postG = new THREE.BoxGeometry(0.3, 5, 0.3), barG = new THREE.BoxGeometry(0.4, 0.8, 2 * TW + 4);
+  const chequerMat = new THREE.MeshStandardMaterial({ map: ct, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -4 });
   const postM = new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.5 });
-  for (const sgn of [1, -1]) { const m = new THREE.Mesh(postG, postM); m.position.copy(P3(px[0] - ty[0] * (TW + 2) * sgn, py[0] + tx[0] * (TW + 2) * sgn, 2.5)); m.castShadow = true; scene.add(m); }
-  const bar = new THREE.Mesh(barG, new THREE.MeshStandardMaterial({ color: 0xff4d2e, emissive: 0x401006, roughness: 0.5 }));
-  bar.position.copy(P3(px[0], py[0], 5)); bar.rotation.y = Math.atan2(ty[0], tx[0]); bar.castShadow = true; scene.add(bar);
-  // cones on the outside of the bends, and floodlights around the circuit
-  for (let i = 0; i < N; i += 6) if (Math.abs(kv[i]) > 0.016) { const sg = -Math.sign(kv[i]); placeCone(px[i] - ty[i] * (TW + 3) * sg, py[i] + tx[i] * (TW + 3) * sg); }
+  const barM = new THREE.MeshStandardMaterial({ color: 0xff4d2e, emissive: 0x401006, roughness: 0.5 });
+  for (const t of TRACKS) {
+    const { N, px, py, tx, ty, kv, TW } = t;
+    // ribbon between two lateral offsets, optionally only where pred(i) holds
+    const ribbon = (o0, o1, h, mat, pred) => {
+      const pos = [], uv = [], idx = [];
+      let d = 0;
+      for (let i = 0; i <= N; i++) {
+        const k = i % N, nx = -ty[k], ny = tx[k];
+        if (i > 0) d += Math.hypot(px[k] - px[(i - 1) % N], py[k] - py[(i - 1) % N]);
+        for (const o of [o0, o1]) { pos.push(px[k] + nx * o, h, -(py[k] + ny * o)); uv.push(o === o0 ? 0 : 1, d / 14); }
+        if (i > 0 && (!pred || pred(k))) { const v = i * 2; idx.push(v - 2, v, v - 1, v - 1, v, v + 1); }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx); geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; scene.add(m); return m;
+    };
+    ribbon(-TW, TW, 0.006, new THREE.MeshLambertMaterial({ map: asphaltTexture(t.col), polygonOffset: true, polygonOffsetFactor: -1 }));
+    ribbon(TW - 0.5, TW - 0.25, 0.01, white); ribbon(-TW + 0.25, -TW + 0.5, 0.01, white);
+    // red/white kerbs on whichever side is the inside of the bend
+    ribbon(TW, TW + 1.3, 0.03, kerbMat, k => kv[k] > 0.012);
+    ribbon(-TW - 1.3, -TW, 0.03, kerbMat, k => kv[k] < -0.012);
+    // start / finish chequers and gantry at sample 0
+    const sf = new THREE.Mesh(new THREE.PlaneGeometry(2 * TW, 1.75), chequerMat);
+    sf.rotation.order = 'YXZ'; sf.rotation.y = Math.atan2(ty[0], tx[0]); sf.rotation.x = -Math.PI / 2; sf.rotation.z = Math.PI / 2;
+    sf.position.copy(P3(px[0], py[0], 0.014)); scene.add(sf);
+    const postG = new THREE.BoxGeometry(0.3, 5, 0.3), barG = new THREE.BoxGeometry(0.4, 0.8, 2 * TW + 4);
+    for (const sgn of [1, -1]) { const m = new THREE.Mesh(postG, postM); m.position.copy(P3(px[0] - ty[0] * (TW + 2) * sgn, py[0] + tx[0] * (TW + 2) * sgn, 2.5)); m.castShadow = true; scene.add(m); }
+    const bar = new THREE.Mesh(barG, barM);
+    bar.position.copy(P3(px[0], py[0], 5)); bar.rotation.y = Math.atan2(ty[0], tx[0]); bar.castShadow = true; scene.add(bar);
+    // cones on the outside of the bends
+    for (let i = 0; i < N; i += 6) if (Math.abs(kv[i]) > 0.016) { const sg = -Math.sign(kv[i]); placeCone(px[i] - ty[i] * (TW + 3) * sg, py[i] + tx[i] * (TW + 3) * sg); }
+  }
 }
-// lap timing
+// lap timing (player), for whichever circuit the car is on
 const lap = { idx: -1, prev: -1, start: 0, armed: false, half: false, valid: true, last: 0, best: 0, n: 0, off: 0, near: false };
-let simTime = 0, trackMode = false;
-try { lap.best = +localStorage.getItem('driftlab.bestLap') || 0; } catch (e) {}
-function nearestSample(x, y) {
+let simTime = 0, loc = -1; // loc: -1 = free lot, otherwise a track index
+const loadBest = t => { try { return +localStorage.getItem(t.bestKey) || 0; } catch (e) { return 0; } };
+lap.best = loadBest(trk);
+function useTrack(t) {
+  if (t === trk) return;
+  trk = t; lap.best = loadBest(t);
+  Object.assign(lap, { prev: -1, armed: false, half: false, valid: true, n: 0, last: 0 });
+}
+function nearestSample(x, y, t = trk) {
   let bi = 0, bd = Infinity;
-  for (let i = 0; i < trk.N; i++) { const d = (trk.px[i] - x) ** 2 + (trk.py[i] - y) ** 2; if (d < bd) { bd = d; bi = i; } }
+  for (let i = 0; i < t.N; i++) { const d = (t.px[i] - x) ** 2 + (t.py[i] - y) ** 2; if (d < bd) { bd = d; bi = i; } }
   return bi;
 }
 function updateLap() {
-  const i = nearestSample(car.x, car.y), N = trk.N;
+  if (!race.on) { // outside a race the timer follows whichever circuit you drive onto
+    const t = TRACKS.find(t => car.x > t.bx0 - 30 && car.x < t.bx1 + 30 && car.y > t.by0 - 30 && car.y < t.by1 + 30);
+    if (t) useTrack(t);
+  }
+  const i = nearestSample(car.x, car.y), N = trk.N, TW = trk.TW;
   const lat = (car.x - trk.px[i]) * -trk.ty[i] + (car.y - trk.py[i]) * trk.tx[i];
   const dist = Math.hypot(car.x - trk.px[i], car.y - trk.py[i]);
-  lap.near = dist < TW + 40;
+  lap.near = dist < TW + 40 || race.on;
   lap.off = Math.abs(lat) - TW;
-  if (!lap.near) { lap.armed = false; lap.prev = -1; return; }
-  if (lap.off > 1.5 && lap.armed && lap.valid) { lap.valid = false; flash('TRACK LIMITS', '#ff8a3d'); }
+  if (dist > TW + 40) { lap.armed = false; lap.prev = -1; return; }
+  if (lap.off > 1.5 && lap.armed && lap.valid) { lap.valid = false; if (!race.on) flash('TRACK LIMITS', '#ff8a3d'); }
   if (i > 0.4 * N && i < 0.6 * N) lap.half = true;
   const p = lap.prev;
   if (p >= 0) {
@@ -1029,8 +1106,8 @@ function updateLap() {
       if (lap.armed && lap.half) {
         const t = simTime - lap.start;
         lap.last = t; lap.n++;
-        if (lap.valid && (!lap.best || t < lap.best)) { lap.best = t; try { localStorage.setItem('driftlab.bestLap', t); } catch (e) {} flash('BEST LAP ' + fmtT(t), '#ffc64a'); }
-        else flash((lap.valid ? 'LAP ' : 'INVALID ') + fmtT(t), lap.valid ? '#5be08a' : '#ff8a3d');
+        if (lap.valid && (!lap.best || t < lap.best)) { lap.best = t; try { localStorage.setItem(trk.bestKey, t); } catch (e) {} if (!race.on) flash('BEST LAP ' + fmtT(t), '#ffc64a'); }
+        else if (!race.on) flash((lap.valid ? 'LAP ' : 'INVALID ') + fmtT(t), lap.valid ? '#5be08a' : '#ff8a3d');
       }
       lap.armed = true; lap.half = false; lap.valid = true; lap.start = simTime;
     } else if (p < 0.15 * N && i > 0.85 * N) lap.armed = false; // backwards over the line
@@ -1042,52 +1119,51 @@ function placeOnTrack() {
   const i = trk.N - 8; // a few metres before the line
   resetCar();
   Object.assign(car, { x: trk.px[i], y: trk.py[i], psi: Math.atan2(trk.ty[i], trk.tx[i]) });
-  Object.assign(lap, { prev: -1, armed: false, half: false, valid: true });
+  Object.assign(lap, { prev: -1, armed: false, half: false, valid: true, n: 0, last: 0 });
 }
-function setLocation(onTrack) {
-  trackMode = onTrack;
-  if (onTrack) placeOnTrack(); else resetCar();
-  resetCones(); for (let i = 0; i < 4; i++) lastMark[i] = null; firstFrame = true;
+function setLocation(l) {
+  endRace();
+  loc = l;
+  if (l >= 0) { useTrack(TRACKS[l]); placeOnTrack(); } else { useTrack(TRACKS[0]); resetCar(); }
+  resetCones(); car.marks.fill(null); firstFrame = true;
 }
+const locName = l => l < 0 ? 'FREE LOT' : TRACKS[l].name;
 
 /* ---------------- surfaces, trees, collisions ---------------- */
-// 1 m grid over the track area: 1 = tarmac or kerb, 0 = grass
-const SG = { x0: -150, y0: -360, w: 330, h: 170 };
-const surfGrid = new Uint8Array(SG.w * SG.h);
-for (let gy = 0; gy < SG.h; gy++) for (let gx = 0; gx < SG.w; gx++) {
-  const x = SG.x0 + gx + 0.5, y = SG.y0 + gy + 0.5;
-  let bd = Infinity;
-  for (let i = 0; i < trk.N; i++) { const d = (trk.px[i] - x) ** 2 + (trk.py[i] - y) ** 2; if (d < bd) bd = d; }
-  surfGrid[gy * SG.w + gx] = bd < (TW + 1.6) ** 2 ? 1 : 0;
-}
 const inR = (r, x, y) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
+function onGrid(t, x, y, m = 0) { // tarmac within m cells of (x, y) on circuit t
+  const g = t.g, gx = Math.floor(x - g.x0), gy = Math.floor(y - g.y0);
+  if (gx < -m || gy < -m || gx >= g.w + m || gy >= g.h + m) return false;
+  for (let dy = -m; dy <= m; dy++) for (let dx = -m; dx <= m; dx++) {
+    const X = gx + dx, Y = gy + dy;
+    if (X >= 0 && Y >= 0 && X < g.w && Y < g.h && g.a[Y * g.w + X]) return true;
+  }
+  return false;
+}
 function tarmacAt(x, y) {
   if (inR(LOT, x, y) || inR(ROAD, x, y)) return true;
-  const gx = Math.floor(x - SG.x0), gy = Math.floor(y - SG.y0);
-  return gx >= 0 && gy >= 0 && gx < SG.w && gy < SG.h && surfGrid[gy * SG.w + gx] === 1;
+  for (const t of TRACKS) if (onGrid(t, x, y)) return true;
+  return false;
 }
-function updateSurface() {
-  const cs = Math.cos(car.psi), sn = Math.sin(car.psi);
+function updateSurface(c) {
+  const cs = Math.cos(c.psi), sn = Math.sin(c.psi);
   for (let i = 0; i < 4; i++) {
     const [px, py] = WP[i];
-    car.mu[i] = tarmacAt(car.x + px * cs - py * sn, car.y + px * sn + py * cs) ? 1 : 0.55;
+    c.mu[i] = tarmacAt(c.x + px * cs - py * sn, c.y + px * sn + py * cs) ? 1 : 0.55;
   }
 }
-// trees on the grass (solid circles)
+// trees on the grass (solid circles), kept clear of every circuit with a run-off margin
 const trees = [];
 {
   const ok = (x, y) => {
-    if (tarmacAt(x, y) || inR({ x0: LOT.x0 - 6, x1: LOT.x1 + 6, y0: LOT.y0 - 6, y1: LOT.y1 + 6 }, x, y) || inR({ x0: ROAD.x0 - 5, x1: ROAD.x1 + 5, y0: ROAD.y0, y1: ROAD.y1 }, x, y)) return false;
+    if (inR({ x0: LOT.x0 - 6, x1: LOT.x1 + 6, y0: LOT.y0 - 6, y1: LOT.y1 + 6 }, x, y) || inR({ x0: ROAD.x0 - 5, x1: ROAD.x1 + 5, y0: ROAD.y0, y1: ROAD.y1 }, x, y)) return false;
     for (const b of blocks) if (x > b.x0 - 4 && x < b.x1 + 4 && y > b.y0 - 4 && y < b.y1 + 4) return false;
-    const gx = Math.floor(x - SG.x0), gy = Math.floor(y - SG.y0);
-    if (gx >= 0 && gy >= 0 && gx < SG.w && gy < SG.h) { // keep a run-off margin around the track
-      for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const k = (gy + dy) * SG.w + gx + dx; if (surfGrid[k]) return false; }
-    }
+    for (const t of TRACKS) if (onGrid(t, x, y, 5)) return false;
     for (const t of trees) if ((t.x - x) ** 2 + (t.y - y) ** 2 < 30) return false;
     return true;
   };
-  for (let i = 0; i < 2600 && trees.length < 420; i++) {
-    const x = -340 + rnd() * 680, y = -420 + rnd() * 620;
+  for (let i = 0; i < 9000 && trees.length < 1100; i++) {
+    const x = -560 + rnd() * 1120, y = -440 + rnd() * 880;
     if (ok(x, y)) trees.push({ x, y, r: 1.1 + rnd() * 0.5, s: 0.8 + rnd() * 0.6 });
   }
   const canopyG = new THREE.IcosahedronGeometry(2.2, 0), trunkG = new THREE.CylinderGeometry(0.25, 0.35, 2.2, 6);
@@ -1103,11 +1179,14 @@ const trees = [];
   canopy.castShadow = trunk.castShadow = true; canopy.receiveShadow = true;
   scene.add(canopy, trunk);
 }
+// tree lookup by 32 m cell, so collision checks only look at nearby trees
+const treeCells = new Map();
+for (const t of trees) { const k = Math.floor(t.x / 32) + ',' + Math.floor(t.y / 32); if (!treeCells.has(k)) treeCells.set(k, []); treeCells.get(k).push(t); }
+
 // car vs. buildings and trees: push out and apply an impulse at the contact point
 const HX = 2.2, HY = 0.9;
 let crashT = 0;
-function contact(px, py, nx, ny, depth) {
-  const c = car;
+function contact(c, px, py, nx, ny, depth) {
   c.x += nx * depth; c.y += ny * depth;
   const rx = px - c.x, ry = py - c.y;
   const vpx = c.vx - c.r * ry, vpy = c.vy + c.r * rx, vn = vpx * nx + vpy * ny;
@@ -1117,38 +1196,263 @@ function contact(px, py, nx, ny, depth) {
   const jt = clamp(-vt / (1 / C.m + rt2 * rt2 / C.Iz), -0.4 * j, 0.4 * j);
   c.vx += (j * nx + jt * tx) / C.m; c.vy += (j * ny + jt * ty) / C.m;
   c.r += (rn * j + rt2 * jt) / C.Iz;
-  if (-vn > 4 && crashT <= 0) { crashT = 0.6; if (combo > 0) { combo = 0; driftT = 0; mult = 1; flash('CRASH!', '#ff4d2e'); } bump(Math.min(1, -vn / 20)); }
+  if (c === car && -vn > 4 && crashT <= 0) { crashT = 0.6; if (combo > 0) { combo = 0; driftT = 0; mult = 1; flash('CRASH!', '#ff4d2e'); } bump(Math.min(1, -vn / 20)); }
 }
-function collide() {
-  const c = car, cs = Math.cos(c.psi), sn = Math.sin(c.psi);
+function collide(c) {
+  const cs = Math.cos(c.psi), sn = Math.sin(c.psi);
   const corners = [[HX, HY], [HX, -HY], [-HX, HY], [-HX, -HY]].map(([lx, ly]) => [c.x + lx * cs - ly * sn, c.y + lx * sn + ly * cs]);
-  for (const b of blocks) {
+  if (c.x > LOT.x0 - 60 && c.x < LOT.x1 + 60 && c.y > LOT.y0 - 20 && c.y < LOT.y1 + 70) for (const b of blocks) {
     if (c.x < b.x0 - 6 || c.x > b.x1 + 6 || c.y < b.y0 - 6 || c.y > b.y1 + 6) continue;
     for (const [x, y] of corners) if (inR(b, x, y)) {
       const dl = x - b.x0, dr = b.x1 - x, db = y - b.y0, dt = b.y1 - y, m = Math.min(dl, dr, db, dt);
-      if (m === dl) contact(x, y, -1, 0, dl); else if (m === dr) contact(x, y, 1, 0, dr); else if (m === db) contact(x, y, 0, -1, db); else contact(x, y, 0, 1, dt);
+      if (m === dl) contact(c, x, y, -1, 0, dl); else if (m === dr) contact(c, x, y, 1, 0, dr); else if (m === db) contact(c, x, y, 0, -1, db); else contact(c, x, y, 0, 1, dt);
     }
     for (const [x, y] of [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]]) { // building corner poking into the car
       const dx = x - c.x, dy = y - c.y, lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
       if (Math.abs(lx) < HX && Math.abs(ly) < HY) {
         const px = HX - Math.abs(lx), py = HY - Math.abs(ly);
-        if (px < py) { const s2 = -Math.sign(lx); contact(x, y, s2 * cs, s2 * sn, px); } else { const s2 = -Math.sign(ly); contact(x, y, -s2 * sn, s2 * cs, py); }
+        if (px < py) { const s2 = -Math.sign(lx); contact(c, x, y, s2 * cs, s2 * sn, px); } else { const s2 = -Math.sign(ly); contact(c, x, y, -s2 * sn, s2 * cs, py); }
       }
     }
   }
-  for (const t of trees) {
-    const dx = t.x - c.x, dy = t.y - c.y;
-    if (dx * dx + dy * dy > 16) continue;
-    const lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
-    const qx = clamp(lx, -HX, HX), qy = clamp(ly, -HY, HY), ex = lx - qx, ey = ly - qy, d = Math.hypot(ex, ey);
-    if (d < t.r) {
-      let nlx, nly, depth;
-      if (d > 1e-4) { nlx = -ex / d; nly = -ey / d; depth = t.r - d; }
-      else { const px = HX - Math.abs(lx), py = HY - Math.abs(ly); if (px < py) { nlx = -Math.sign(lx); nly = 0; depth = px + t.r; } else { nlx = 0; nly = -Math.sign(ly); depth = py + t.r; } }
-      const wx = c.x + qx * cs - qy * sn, wy = c.y + qx * sn + qy * cs;
-      contact(wx, wy, nlx * cs - nly * sn, nlx * sn + nly * cs, depth);
+  const cx = Math.floor(c.x / 32), cy = Math.floor(c.y / 32);
+  for (let gy = cy - 1; gy <= cy + 1; gy++) for (let gx = cx - 1; gx <= cx + 1; gx++) {
+    const cell = treeCells.get(gx + ',' + gy); if (!cell) continue;
+    for (const t of cell) {
+      const dx = t.x - c.x, dy = t.y - c.y;
+      if (dx * dx + dy * dy > 16) continue;
+      const lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
+      const qx = clamp(lx, -HX, HX), qy = clamp(ly, -HY, HY), ex = lx - qx, ey = ly - qy, d = Math.hypot(ex, ey);
+      if (d < t.r) {
+        let nlx, nly, depth;
+        if (d > 1e-4) { nlx = -ex / d; nly = -ey / d; depth = t.r - d; }
+        else { const px = HX - Math.abs(lx), py = HY - Math.abs(ly); if (px < py) { nlx = -Math.sign(lx); nly = 0; depth = px + t.r; } else { nlx = 0; nly = -Math.sign(ly); depth = py + t.r; } }
+        const wx = c.x + qx * cs - qy * sn, wy = c.y + qx * sn + qy * cs;
+        contact(c, wx, wy, nlx * cs - nly * sn, nlx * sn + nly * cs, depth);
+      }
     }
   }
+}
+// car vs. car: corners of one box inside the other, two-body impulse with a little friction
+function contact2(A, B, px, py, nx, ny, depth) { // n points out of B toward A
+  A.x += nx * depth / 2; A.y += ny * depth / 2; B.x -= nx * depth / 2; B.y -= ny * depth / 2;
+  const ax = px - A.x, ay = py - A.y, bx = px - B.x, by = py - B.y;
+  const rvx = (A.vx - A.r * ay) - (B.vx - B.r * by), rvy = (A.vy + A.r * ax) - (B.vy + B.r * bx);
+  const vn = rvx * nx + rvy * ny;
+  if (vn >= 0) return;
+  const ra = ax * ny - ay * nx, rb = bx * ny - by * nx;
+  const j = -(1 + 0.2) * vn / (2 / C.m + ra * ra / C.Iz + rb * rb / C.Iz);
+  const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty, rta = ax * ty - ay * tx, rtb = bx * ty - by * tx;
+  const jt = clamp(-vt / (2 / C.m + rta * rta / C.Iz + rtb * rtb / C.Iz), -0.3 * j, 0.3 * j);
+  const ix = j * nx + jt * tx, iy = j * ny + jt * ty;
+  A.vx += ix / C.m; A.vy += iy / C.m; A.r += (ax * iy - ay * ix) / C.Iz;
+  B.vx -= ix / C.m; B.vy -= iy / C.m; B.r -= (bx * iy - by * ix) / C.Iz;
+  if ((A === car || B === car) && -vn > 3 && crashT <= 0) { crashT = 0.4; bump(Math.min(1, -vn / 15)); if (combo > 0) { combo = 0; driftT = 0; mult = 1; flash('CONTACT!', '#ff4d2e'); } }
+}
+function carVsCar(A, B) {
+  const ca = Math.cos(A.psi), sa = Math.sin(A.psi), cb = Math.cos(B.psi), sb = Math.sin(B.psi);
+  for (const [lx0, ly0] of [[HX, HY], [HX, -HY], [-HX, HY], [-HX, -HY]]) {
+    const x = A.x + lx0 * ca - ly0 * sa, y = A.y + lx0 * sa + ly0 * ca;
+    const dx = x - B.x, dy = y - B.y, lx = dx * cb + dy * sb, ly = -dx * sb + dy * cb;
+    if (Math.abs(lx) < HX && Math.abs(ly) < HY) {
+      const px = HX - Math.abs(lx), py = HY - Math.abs(ly);
+      if (px < py) { const s = Math.sign(lx); contact2(A, B, x, y, s * cb, s * sb, px); }
+      else { const s = Math.sign(ly); contact2(A, B, x, y, -s * sb, s * cb, py); }
+    }
+  }
+}
+function collideAll() {
+  for (const c of cars) collide(c);
+  for (let a = 0; a < cars.length; a++) for (let b = a + 1; b < cars.length; b++) {
+    const A = cars[a], B = cars[b];
+    if ((B.x - A.x) ** 2 + (B.y - A.y) ** 2 > 25) continue;
+    carVsCar(A, B); carVsCar(B, A);
+  }
+}
+
+/* ---------------- opponents and races ---------------- */
+// AI cars use the same physics as yours, with an LSD and traction control. The driver follows a lateral
+// lane with pure-pursuit steering and a speed profile built from the circuit's curvature and braking room.
+const AISET = { gripR: 100, tc: '1', pow: 100, diff: 'lsd', abs: '1' };
+const SKILL = { easy: 0.74, normal: 0.9, hard: 1.08 };
+const AI_CARS = [['BLUE', 0x2f6fe0], ['YELLOW', 0xf2c522], ['GREEN', 0x2fb35a], ['WHITE', 0xe8e8e8], ['PURPLE', 0x9b4fd6]];
+const hexCol = n => '#' + n.toString(16).padStart(6, '0');
+car.name = 'YOU'; car.col = 0xe0362a;
+const ais = AI_CARS.map(([name, col]) => {
+  const c = newCar(); c.name = name; c.col = col;
+  c.gfx = buildCar(col); c.gfx.root.visible = false; scene.add(c.gfx.root);
+  c.ai = { lane: 0, off: 0, stuck: 0, skill: 0.9, vp: null };
+  return c;
+});
+let cars = [car];
+const race = { on: false, state: 'idle', t: 0, laps: 3, order: [car], resultsT: 0, lastSec: 0 };
+
+function speedProfile(t, aLat, aBrk) {
+  const N = t.N, v = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    let k = 0; for (let j = -3; j <= 3; j++) k = Math.max(k, Math.abs(t.kv[(i + j + N) % N]));
+    v[i] = Math.min(60, Math.sqrt(aLat / Math.max(k, 1e-4)));
+  }
+  for (let pass = 0; pass < 2; pass++) for (let i = N - 1; i >= 0; i--) { const n = v[(i + 1) % N]; v[i] = Math.min(v[i], Math.sqrt(n * n + 2 * aBrk * t.ds)); }
+  return v;
+}
+function trackIdx(c) { // local search near the last sample; a full search when lost
+  const t = trk, N = t.N;
+  let bi = -1, bd = Infinity;
+  if (c.ti >= 0) for (let j = -10; j <= 10; j++) { const i = (c.ti + j + N) % N, d = (t.px[i] - c.x) ** 2 + (t.py[i] - c.y) ** 2; if (d < bd) { bd = d; bi = i; } }
+  if (bd > 400) bi = nearestSample(c.x, c.y);
+  return bi;
+}
+function updateProgress(c) {
+  const N = trk.N, p = c.ti;
+  let i = trackIdx(c);
+  // off the tarmac, progress can't leap ahead (no gaining places by cutting across the infield)
+  if (p >= 0 && (i - p + N) % N > 15 && (i - p + N) % N < N / 2) {
+    const lat = Math.abs((c.x - trk.px[i]) * -trk.ty[i] + (c.y - trk.py[i]) * trk.tx[i]);
+    if (lat > trk.TW + 2) i = p;
+  }
+  if (p >= 0) {
+    if (p > 0.8 * N && i < 0.2 * N && c.half) { c.laps++; c.half = false; onLap(c); }
+    else if (p < 0.2 * N && i > 0.8 * N) { c.laps--; c.half = true; } // backwards over the line
+  }
+  if (i > 0.4 * N && i < 0.6 * N) c.half = true;
+  c.ti = i; c.prog = c.laps * N + i;
+}
+function onLap(c) {
+  if (race.state !== 'run' || c.laps < 1) return;
+  if (c.laps >= race.laps && !c.done) {
+    c.done = true; c.finT = race.t;
+    if (c === car) { race.resultsT = 2.2; const p = race.order.filter(o => o.done).length; flash((p === 1 ? 'YOU WIN!' : 'FINISHED P' + p) + '  ' + fmtT(c.finT), p === 1 ? '#ffc64a' : '#5be08a'); }
+  } else if (c === car && !c.done) flash((c.laps === race.laps - 1 ? 'FINAL LAP' : 'LAP ' + (c.laps + 1) + '/' + race.laps) + '  ' + fmtT(lap.last || 0), '#fff');
+}
+function stopCar(c, x, y, psi) {
+  Object.assign(c, { x, y, psi, vx: 0, vy: 0, r: 0, steer: 0, eng: C.idle * RPM, gear: 2, ax: 0, ay: 0, shiftT: 0, clRamp: 1, limT: 0, shiftCool: 0 });
+  c.w.fill(0); c.marks.fill(null);
+}
+function respawnOnTrack(c) {
+  const t = trk, N = t.N, i0 = c.ti >= 0 ? c.ti : nearestSample(c.x, c.y);
+  let i = i0;
+  for (let n = 0; n < 20; n++) { // step back until the spot is clear of other cars
+    if (!cars.some(o => o !== c && (o.x - t.px[i]) ** 2 + (o.y - t.py[i]) ** 2 < 49)) break;
+    i = (i - 3 + N) % N;
+  }
+  if (i0 < 0.2 * N && i > 0.8 * N) { c.laps--; c.half = true; }
+  stopCar(c, t.px[i], t.py[i], Math.atan2(t.ty[i], t.tx[i]));
+  c.ti = i; c.prog = c.laps * N + i;
+  if (c.ai) { c.ai.stuck = 0; c.ai.off = 0; }
+}
+function aiGear(c, dt, thr, brk) {
+  const fs = c.vx * Math.cos(c.psi) + c.vy * Math.sin(c.psi), rpm = c.eng / RPM;
+  if (c.gear < 2) c.gear = 2;
+  if (c.shiftT > 0) {
+    c.shiftT -= dt; c.clRamp = 0;
+    const match = Math.abs(fs) / C.R * C.gears[c.gear] * C.fin / RPM;
+    thr = c.shiftDir > 0 ? 0 : rpm < match ? 1 : 0;
+  } else c.clRamp = Math.min(1, c.clRamp + dt * 8);
+  c.shiftCool = Math.max(0, c.shiftCool - dt);
+  if (c.shiftT <= 0 && c.shiftCool <= 0) {
+    const ratio = C.gears[c.gear] * C.fin, gr = Math.abs(fs) / C.R * ratio / RPM;
+    if (rpm > C.shiftRpm && gr > C.shiftRpm - 1300 && c.gear < C.gears.length - 1) { c.gear++; c.shiftT = 0.13; c.shiftDir = 1; c.shiftCool = 0.6; }
+    else if (c.gear > 2 && gr * C.gears[c.gear - 1] / C.gears[c.gear] < 6300 && (gr < 3000 || (brk > 0.3 && gr < 4300))) { c.gear--; c.shiftT = 0.15; c.shiftDir = -1; c.shiftCool = 0.6; }
+  }
+  const e = clamp((rpm - 950) / 1150, 0, 1);
+  c.clutch = Math.min(e * e * (3 - 2 * e), c.clRamp);
+  return thr;
+}
+function aiDrive(c, dt) {
+  const t = trk, N = t.N, a = c.ai, k = c.ctl;
+  const cs = Math.cos(c.psi), sn = Math.sin(c.psi);
+  const vx = c.vx * cs + c.vy * sn, vy = -c.vx * sn + c.vy * cs, v = Math.hypot(vx, vy);
+  const i = c.ti >= 0 ? c.ti : nearestSample(c.x, c.y);
+  // hold a lane; move over to pass a car that is close ahead
+  let laneT = a.lane, blocked = false, side = 0;
+  for (const o of cars) if (o !== c) {
+    const dx = o.x - c.x, dy = o.y - c.y, lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
+    if (lx > 2 && lx < 12 + v * 0.5 && Math.abs(ly) < 3.4) {
+      laneT = (ly > 0 ? -1 : 1) * t.TW * 0.55;
+      if (lx < 9 && Math.hypot(o.vx, o.vy) < v + 1) blocked = true;
+    } else if (Math.abs(lx) <= 5 && Math.abs(ly) < 4) side = ly > 0 ? -1 : 1; // alongside: give it room
+  }
+  if (side) laneT = side * t.TW * 0.6;
+  a.off = approach(a.off, laneT, dt * 3);
+  const off = clamp(a.off, -t.TW + 2, t.TW - 2);
+  // pure pursuit on a point along the lane
+  const Ld = 6 + v * 0.5, j = (i + Math.round(Ld / t.ds)) % N;
+  const gx = t.px[j] - t.ty[j] * off, gy = t.py[j] + t.tx[j] * off;
+  const dx = gx - c.x, dy = gy - c.y, lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
+  const beta = v > 3 ? Math.atan2(vy, Math.max(vx, 1)) : 0;
+  const target = clamp(Math.atan(2 * (C.a + C.b) * ly / Math.max(lx * lx + ly * ly, 1)) + beta * 0.9, -48 * DEG, 48 * DEG);
+  const maxRate = 5 * dt;
+  c.steer += clamp((target - c.steer) * Math.min(1, dt * 20), -maxRate, maxRate);
+  // speed: follow the profile a little ahead, eased by skill (and a gentle catch-up when far behind you)
+  let band = 1;
+  if (race.on && car.prog > -1e8) { const gap = (car.prog - c.prog) * t.ds; band = clamp(1 + gap / 4000, 0.95, 1.05); }
+  const vt = a.vp[(i + 2) % N] * band;
+  let thr = 0, brk = 0; const e = vt - v;
+  if (e > 0) thr = clamp(0.3 + e * 0.35, 0, 1);
+  else if (e < -1) brk = clamp(-e * 0.18, 0, 1);
+  else thr = 0.2;
+  if (Math.abs(beta) > 0.22) thr *= 0.35;
+  thr = Math.min(thr, a.cap);
+  if (blocked) { thr *= 0.3; brk = Math.max(brk, 0.2); }
+  k.thr = aiGear(c, dt, thr, brk); k.brk = brk; k.hb = 0;
+  // recovery: stuck, lost, or pointing the wrong way for a few seconds
+  const wrong = cs * t.tx[i] + sn * t.ty[i] < -0.2;
+  const far = (c.x - t.px[i]) ** 2 + (c.y - t.py[i]) ** 2 > (t.TW + 10) ** 2;
+  a.stuck = v < 1.5 || wrong || far ? a.stuck + dt : 0;
+  if (a.stuck > 3) respawnOnTrack(c);
+}
+function startRace(ti) {
+  setLocation(ti);
+  const n = +S.opp;
+  race.laps = +S.laps;
+  if (!n) { flash('TIME TRIAL', '#fff'); return; }
+  const t = trk, N = t.N, sk = SKILL[S.ai] || 0.9, row = Math.max(3, Math.round(8 / t.ds));
+  cars = [car, ...ais.slice(0, n)];
+  const grid = [...cars.slice(1), car]; // you start at the back
+  grid.forEach((c, k) => {
+    const i = (N - 4 - Math.floor(k / 2) * row - (k % 2)) % N, off = (k % 2 ? -1 : 1) * t.TW * 0.42;
+    stopCar(c, t.px[i] - t.ty[i] * off, t.py[i] + t.tx[i] * off, Math.atan2(t.ty[i], t.tx[i]));
+    Object.assign(c, { ti: i, laps: -1, half: true, done: false, finT: 0, prog: -N + i });
+    if (c.ai) {
+      const s = sk * (1 - 0.02 * k);
+      Object.assign(c.ai, { lane: off * 0.5, off, stuck: 0, skill: s, cap: clamp(0.25 + s * 0.75, 0.5, 1), vp: speedProfile(t, 10.5 * s, 7.5 * s) });
+      c.gfx.root.visible = true;
+    }
+  });
+  Object.assign(race, { on: true, state: 'count', t: -3, resultsT: 0, lastSec: 0, order: [...cars] });
+  $('raceBox').classList.remove('hidden');
+}
+function endRace() {
+  race.on = false; race.state = 'idle'; cars = [car]; race.order = [car];
+  for (const c of ais) c.gfx.root.visible = false;
+  $('raceBox').classList.add('hidden'); $('results').classList.add('hidden');
+}
+function raceUpdate(dt) {
+  if (!race.on) return;
+  race.t += dt;
+  if (race.state === 'count') {
+    const sec = Math.ceil(-race.t);
+    if (sec !== race.lastSec && sec > 0) { race.lastSec = sec; flash(String(sec), '#ffc64a'); beep(440, 0.14); }
+    // everyone held on the line: clutch in, brakes on (you can still rev)
+    car.clutch = 0; ctl.brk = 1;
+    for (const c of cars) if (c.ai) { c.ctl.thr = 0.3; c.ctl.brk = 1; c.clutch = 0; }
+    race.order = [...cars].sort((a, b) => b.prog - a.prog);
+    if (race.t >= 0) { race.state = 'run'; race.t = 0; flash('GO!', '#5be08a'); beep(880, 0.4); }
+    return;
+  }
+  for (const c of cars) if (c.ai) aiDrive(c, dt);
+  race.order = [...cars].sort((a, b) => (b.done - a.done) || (a.done ? a.finT - b.finT : b.prog - a.prog));
+  if (race.resultsT > 0 && (race.resultsT -= dt) <= 0) showResults();
+}
+function showResults() {
+  const N = trk.N, lead = race.order[0];
+  $('resTrack').textContent = trk.name + ' · ' + race.laps + (race.laps > 1 ? ' laps' : ' lap');
+  $('resList').innerHTML = race.order.map((c, k) => {
+    const gap = c.done ? (k === 0 ? fmtT(c.finT) : '+' + (c.finT - lead.finT).toFixed(2)) : 'lap ' + Math.min(race.laps, Math.max(1, c.laps + 1)) + '/' + race.laps;
+    return `<li class="${c === car ? 'me' : ''}"><b>${k + 1}</b><i style="background:${hexCol(c.col)}"></i><span>${c.name}</span><em>${gap}</em></li>`;
+  }).join('');
+  $('results').classList.remove('hidden');
 }
 
 /* ---------------- audio ---------------- */
@@ -1192,6 +1496,12 @@ function updateAudio(slip, speed) {
   A.master.gain.setTargetAtTime(S.snd === '1' && !paused ? 0.5 : 0, t, 0.05);
 }
 
+function beep(f, dur) {
+  if (!A || S.snd !== '1') return;
+  const ctx = A.ctx, t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.18, t); g.gain.setTargetAtTime(0, t + dur * 0.7, 0.03);
+  o.connect(g); g.connect(A.master); o.start(t); o.stop(t + dur + 0.2);
+}
 function bump(k) {
   if (!A || S.snd !== '1') return;
   const ctx = A.ctx, t = ctx.currentTime, n = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate), d = b.getChannelData(0);
@@ -1256,6 +1566,11 @@ function updateHud(st, ang) {
   $('mult').textContent = 'x' + mult.toFixed(1);
   $('tot').textContent = total.toLocaleString();
   $('lapBox').classList.toggle('hidden', !lap.near);
+  if (race.on) {
+    const pos = race.order.indexOf(car) + 1;
+    $('rPos').innerHTML = `P${pos}<small>/${cars.length}</small>`;
+    $('rLap').textContent = race.state === 'count' ? 'get ready' : car.done ? 'finished' : 'lap ' + Math.max(1, Math.min(race.laps, car.laps + 1)) + '/' + race.laps + ' · ' + fmtT(Math.max(0, race.t));
+  }
   $('lapN').textContent = lap.armed ? 'lap ' + (lap.n + 1) + (lap.valid ? '' : ' · invalid') : 'cross the line to start';
   $('lapT').textContent = fmtT(lap.armed ? simTime - lap.start : 0);
   $('lapT').classList.toggle('bad', lap.armed && !lap.valid);
@@ -1268,20 +1583,24 @@ const mapCv = $('map'), mg = mapCv.getContext('2d');
 function drawMap() {
   const W = mapCv.width, Hh = mapCv.height;
   mg.clearRect(0, 0, W, Hh);
-  // view: around the car, wide enough to show the whole track when on it
-  const sc = lap.near ? Math.min(W / 300, Hh / 140) * 0.92 : W / 260;
-  const cx = lap.near ? 15 : car.x, cy = lap.near ? -275 : car.y;
+  // view: the whole circuit when you're on one, otherwise a window around the car
+  const t = trk, fit = lap.near;
+  const sc = fit ? Math.min(W / (t.bx1 - t.bx0 + 40), Hh / (t.by1 - t.by0 + 40)) : W / 260;
+  const cx = fit ? (t.bx0 + t.bx1) / 2 : car.x, cy = fit ? (t.by0 + t.by1) / 2 : car.y;
   const X = x => W / 2 + (x - cx) * sc, Y = y => Hh / 2 - (y - cy) * sc;
   mg.imageSmoothingEnabled = false;
   const rect = (r, col) => { mg.fillStyle = col; mg.fillRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * sc, (r.y1 - r.y0) * sc); };
   rect(LOT, '#55585e'); rect(ROAD, '#55585e');
   for (const b of blocks) rect(b, '#b9a98e');
   mg.lineJoin = 'round'; mg.lineCap = 'round';
-  mg.strokeStyle = '#55585e'; mg.lineWidth = 2 * TW * sc;
-  mg.beginPath(); for (let i = 0; i <= trk.N; i++) { const k = i % trk.N; i ? mg.lineTo(X(trk.px[k]), Y(trk.py[k])) : mg.moveTo(X(trk.px[k]), Y(trk.py[k])); } mg.stroke();
+  for (const T of TRACKS) {
+    mg.strokeStyle = '#55585e'; mg.lineWidth = 2 * T.TW * sc;
+    mg.beginPath(); for (let i = 0; i <= T.N; i++) { const k = i % T.N; i ? mg.lineTo(X(T.px[k]), Y(T.py[k])) : mg.moveTo(X(T.px[k]), Y(T.py[k])); } mg.stroke();
+    mg.fillStyle = '#ff4d2e'; mg.fillRect(X(T.px[0]) - 3, Y(T.py[0]) - 3, 6, 6);
+  }
   mg.strokeStyle = 'rgba(255,255,255,.3)'; mg.lineWidth = 1.5;
   for (const x of [-30, 30]) { mg.beginPath(); mg.arc(X(x), Y(55), 22 * sc, 0, 7); mg.stroke(); }
-  mg.fillStyle = '#ff4d2e'; mg.fillRect(X(trk.px[0]) - 3, Y(trk.py[0]) - 3, 6, 6);
+  for (const c of cars) if (c !== car) { mg.fillStyle = hexCol(c.col); mg.strokeStyle = '#000'; mg.lineWidth = 2; mg.beginPath(); mg.arc(X(c.x), Y(c.y), 5, 0, 7); mg.fill(); mg.stroke(); }
   const hx = Math.cos(car.psi), hy = Math.sin(car.psi), x0 = X(car.x), y0 = Y(car.y), s = Math.max(9, 5 * sc);
   mg.fillStyle = '#fff'; mg.beginPath();
   mg.moveTo(x0 + hx * s, y0 - hy * s); mg.lineTo(x0 - hx * s * 0.6 - hy * s * 0.55, y0 + hy * s * 0.6 - hx * s * 0.55); mg.lineTo(x0 - hx * s * 0.6 + hy * s * 0.55, y0 + hy * s * 0.6 + hx * s * 0.55); mg.fill();
@@ -1289,7 +1608,7 @@ function drawMap() {
 
 /* ---------------- settings UI ---------------- */
 const sliders = [['sAlign', 'align', v => v + '%'], ['sSens', 'sens', v => v + '%'], ['sLock', 'lock', v => v + '°'], ['sRate', 'rate', v => v + '%'], ['sGripR', 'gripR', v => v + '%'], ['sPow', 'pow', v => v + '%'], ['sPix', 'pixel', v => v === 1 ? 'off' : v + '×']];
-const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segTc', 'tc'], ['segAbs', 'abs'], ['segPal', 'palette'], ['segRot', 'camRot'], ['segUnit', 'unit'], ['segSnd', 'snd']];
+const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segTc', 'tc'], ['segAbs', 'abs'], ['segPal', 'palette'], ['segRot', 'camRot'], ['segUnit', 'unit'], ['segSnd', 'snd'], ['segOpp', 'opp'], ['segAi', 'ai'], ['segLaps', 'laps']];
 function syncSettings() {
   document.body.classList.toggle('manual', S.trans === 'manual');
   for (const [id, key, f] of sliders) { $(id).value = S[key]; $('o' + id.slice(1)).textContent = f(+S[key]); }
@@ -1305,10 +1624,30 @@ function toggleSettings() {
 }
 $('closeSet').addEventListener('click', toggleSettings);
 $('defSet').addEventListener('click', () => { S = { ...DEFAULTS }; save(); syncSettings(); });
-const begin = onTrack => { started = true; $('start').classList.add('hidden'); initAudio(); A?.ctx.resume?.(); document.activeElement?.blur(); setLocation(onTrack); };
-$('goBtn').addEventListener('click', () => begin(false));
-$('goTrack').addEventListener('click', () => begin(true));
-addEventListener('keydown', e => { if (!started && (e.code === 'Enter' || e.code === 'Space')) $('goBtn').click(); });
+// start screen: pick a circuit (race or time trial, per the opponents setting) or the free lot
+let pick = 0;
+{
+  const tp = $('trackPick');
+  tp.innerHTML = TRACKS.map((t, i) => `<button data-t="${i}"><b>${t.name}</b><span>${t.tag}</span></button>`).join('');
+  const syncPick = () => { for (const b of tp.querySelectorAll('button')) b.classList.toggle('on', +b.dataset.t === pick); };
+  tp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick = +b.dataset.t; syncPick(); });
+  tp.addEventListener('dblclick', e => { if (e.target.closest('button')) $('goTrack').click(); });
+  syncPick();
+}
+const begin = l => {
+  started = true; $('start').classList.add('hidden'); initAudio(); A?.ctx.resume?.(); document.activeElement?.blur();
+  if (l < 0) setLocation(-1); else startRace(l);
+};
+$('goBtn').addEventListener('click', () => begin(-1));
+$('goTrack').addEventListener('click', () => begin(pick));
+addEventListener('keydown', e => { if (!started && (e.code === 'Enter' || e.code === 'Space')) $('goTrack').click(); });
+function goMenu() {
+  endRace(); setLocation(-1); started = false; paused = false;
+  $('settings').classList.add('hidden'); $('start').classList.remove('hidden');
+}
+$('menuBtn').addEventListener('click', goMenu);
+$('resAgain').addEventListener('click', () => startRace(loc));
+$('resMenu').addEventListener('click', goMenu);
 
 /* ---------------- main loop ---------------- */
 resetCar();
@@ -1319,54 +1658,70 @@ sizeRT();
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV = new THREE.Vector3();
 let st = { sIn: 0, aligned: 0, speed: 0, vx: 0, vy: 0 }, ang = 0, firstFrame = true;
 
-function frame(now) {
-  requestAnimationFrame(frame);
-  let dt = Math.min(0.05, (now - last) / 1000); last = now;
-  pollPad();
-  const live = started && !paused && !dbg.manual;
-  if (live) {
-    st = updateControls(dt);
-    acc += dt;
-    updateSurface();
-    let n = 0;
-    while (acc >= H) { physStep(H); acc -= H; if (++n % 8 === 0) collide(); }
-    collide(); crashT -= dt;
-    ang = updateScore(dt, st);
-    simTime += dt; updateLap();
-  } else if (!started) { // idle showcase: car sits with engine idling
-    st = updateControls(0);
+function simStep(dt, steps) {
+  st = updateControls(dt);
+  raceUpdate(dt);
+  for (const c of cars) updateSurface(c);
+  for (let n = 1; n <= steps; n++) {
+    for (const c of cars) physStep(c, c.ctl, c === car ? S : AISET, H);
+    if (n % 8 === 0) collideAll();
   }
-  if (flashT > 0) { flashT -= dt; if (flashT <= 0) $('flash').classList.remove('on'); }
-
-  // car transform
-  const c = car, g = carGfx;
+  collideAll(); crashT -= dt;
+  ang = updateScore(dt, st);
+  simTime += dt; updateLap();
+  if (race.on) for (const c of cars) updateProgress(c);
+  return st;
+}
+const camCar = () => car;
+function drawCar(c) {
+  const g = c.gfx;
   g.root.position.copy(P3(c.x, c.y));
   g.root.rotation.y = c.psi;
   g.body.rotation.x = clamp(c.ay * 0.0065, -0.08, 0.08);
   g.body.rotation.z = clamp(c.ax * 0.0045, -0.05, 0.05);
   g.body.position.y = -Math.abs(c.ay) * 0.002;
   for (let i = 0; i < 4; i++) {
-    wheelMeshes[i].pivot.rotation.y = i === 0 ? c.dL : i === 1 ? c.dR : 0;
-    wheelMeshes[i].spin.rotation.z = -c.rot[i];
+    g.wheels[i].pivot.rotation.y = i === 0 ? c.dL : i === 1 ? c.dR : 0;
+    g.wheels[i].spin.rotation.z = -c.rot[i];
   }
-  brakeLightMat.emissiveIntensity = ctl.brk > 0.05 || ctl.hb > 0.05 ? 4 : 0.6;
+  g.brake.emissiveIntensity = c.ctl.brk > 0.05 || c.ctl.hb > 0.05 ? 4 : 0.6;
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  pollPad();
+  const live = started && !paused && !dbg.manual;
+  if (live) {
+    acc += dt;
+    const steps = Math.floor(acc / H); acc -= steps * H;
+    simStep(dt, steps);
+  } else if (!started) { // idle showcase: car sits with engine idling
+    st = updateControls(0);
+  }
+  if (flashT > 0) { flashT -= dt; if (flashT <= 0) $('flash').classList.remove('on'); }
+
+  for (const o of cars) drawCar(o);
+  const c = car;
 
   // smoke and skid marks from sliding tires
   if (live) {
-    const cs = Math.cos(c.psi), sn = Math.sin(c.psi);
     let maxSlip = 0;
+    for (const c of cars) {
+    if (c !== car && (c.x - car.x) ** 2 + (c.y - car.y) ** 2 > 150 * 150) continue;
+    const cs = Math.cos(c.psi), sn = Math.sin(c.psi);
     for (let i = 0; i < 4; i++) {
       const [px, py] = WP[i];
       const wx = c.x + px * cs - py * sn, wy = c.y + px * sn + py * cs;
       const p = P3(wx, wy);
       const slide = clamp((c.s[i] - 1.05) / 1.5, 0, 1) * clamp((c.sv[i] - 1.5) / 6, 0, 1);
-      maxSlip = Math.max(maxSlip, slide);
+      if (c === car) maxSlip = Math.max(maxSlip, slide);
       if (slide > 0.04) {
         const n = slide * dt * (i >= 2 ? 95 : 35);
         for (let j = 0; j < n || Math.random() < n - j; j++) emitSmoke(p, tmpV.set(c.vx, 0, -c.vy), slide);
         const dw = i === 0 ? c.dL : i === 1 ? c.dR : 0, hd = c.psi + dw;
-        addSkid(i, p.x, p.z, Math.sin(hd), Math.cos(hd), clamp(slide * 1.6, 0.15, 1));
-      } else lastMark[i] = null;
+        addSkid(c, i, p.x, p.z, Math.sin(hd), Math.cos(hd), clamp(slide * 1.6, 0.15, 1));
+      } else c.marks[i] = null;
+    }
     }
     updateAudio(maxSlip * 1.3, st.speed);
   } else updateAudio(0, 0);
@@ -1430,7 +1785,7 @@ addEventListener('resize', () => {
   sizeRT();
 });
 requestAnimationFrame(frame);
-window.__drift = { car, ctl, S, keys, dbg, tick(dt) { const st = updateControls(dt); updateSurface(); for (let t = 0; t < dt - 1e-9; t += H) physStep(H); collide(); updateScore(dt, st); simTime += dt; updateLap(); return st; }, setLocation, trk, lap };
+window.__drift = { car, ctl, get S() { return S; }, keys, dbg, tick(dt) { return simStep(dt, Math.round(dt / H)); }, setLocation, startRace, race, SKILL, get cars() { return cars; }, get trk() { return trk; }, TRACKS, lap };
 }
 </script>
 </body>
