@@ -137,3 +137,15 @@ Udziały liczy wielomianowy logit (softmax). Gracz widzi tylko sondaże, a te ma
 - **Balans**: `engine/config.ts`, potem `npm run simulate`.
 
 Pomysły na kolejne wersje: kandydaci na wiceprezydenta, okręgi kongresowe i wybory do Senatu, prawybory, sztab z doradcami (perki), mapy hrabstw w wieczór wyborczy, tryb wieloosobowy hot-seat.
+
+## Drift Lab (`drift/`)
+
+A separate, standalone browser game: a realistic RWD drift sandbox on an open asphalt lot. Open `drift/index.html` directly in a browser (or `npm run dev` → http://localhost:5173/drift/). No build step; Three.js loads from a CDN.
+
+Physics (all in `drift/index.html`, fixed 2400 Hz step):
+- **Tires:** per-wheel slip angle + slip ratio, combined-slip friction circle, a falloff past the peak, and load sensitivity.
+- **Weight transfer:** front/rear and left/right from body acceleration, with roll-stiffness split.
+- **Drivetrain:** engine torque curve with rev limiter and engine braking, a friction clutch (you can clutch-kick), a 6-speed gearbox (auto with rev-matched downshifts, or manual), and a welded / LSD / open differential.
+- **Steering:** keyboard input drives a virtual steering rack. With no input, the front wheels self-align toward the direction of travel (like caster), so countersteer happens on its own; speed-sensitive range keeps it smooth at speed.
+
+Controls: W/S throttle & brake, A/D steer, Space handbrake, C clutch, E/Q shift, M auto/manual, V camera, R reset, H settings. Gamepad supported.
