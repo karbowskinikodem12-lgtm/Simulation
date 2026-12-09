@@ -153,3 +153,5 @@ Physics (all in `drift/index.html`, fixed 2400 Hz step):
 Locations: the free lot (skidpad circles, slalom, cone rings) and an **easy track**, a wide 665 m circuit with kerbs, lap timer, track limits, best-lap memory and a minimap.
 
 Controls: W/S throttle & brake, A/D steer, Space handbrake, C clutch, E/Q shift, M auto/manual, T lot/track, V camera, R reset, H settings. Gamepad supported.
+
+Touch (phones/tablets, shown automatically): drag on the left half to steer (analog; let go and the wheels self-align), GAS / BRAKE / HANDBRAKE / CLUTCH buttons on the right, MENU / CAM / RESET / TRACK along the top. Landscape works best.

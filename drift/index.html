@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Drift Lab</title>
 <meta name="claude:search" content="A retro top-down car drifting game in the browser with a simulation-style physics model: per-wheel tire grip, weight transfer, engine, clutch, gearbox and differential. You drive a rear-wheel-drive coupe around a parking lot, grass fields, rooftops and trees, or lap an easy race track, sliding it sideways for drift points. Chunky pixel graphics with a dithered colour palette, tire smoke, skid marks and an arcade pixel-font HUD. Similar to 90s overhead driving games and drift simulators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,6 +80,38 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
 #pad{color:var(--ok)}
 @media(max-width:760px){#tires{display:none}#right{width:200px}#spd,#gear{font-size:26px}#combo{font-size:22px}#hint{display:none}#tr{width:150px}#map{width:126px;height:105px}#lapT{font-size:16px}}
 @media(max-width:520px){#left{display:none}}
+#touch{position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none;-webkit-touch-callout:none}
+#steerZone{position:absolute;left:0;top:22%;bottom:0;width:48%;pointer-events:auto;touch-action:none}
+#steerBase{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border:3px solid rgba(255,251,234,.7);background:rgba(0,0,0,.25);border-radius:50%;left:24%;top:62%;transition:opacity .2s;opacity:.55}
+#steerBase.on{opacity:1}
+#steerKnob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;background:#fffbea;border:3px solid #000;border-radius:50%;box-shadow:3px 3px 0 #000}
+#steerHint{position:absolute;left:16px;top:calc(62% - 112px);font-size:18px;color:#fffbea;text-shadow:2px 2px 0 #000;white-space:nowrap}
+#tTop{position:absolute;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));display:flex;gap:6px;pointer-events:auto}
+#tPedals{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+.tcol{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.trow{display:flex;gap:6px}
+.tb{font:11px/1.3 "Press Start 2P",monospace;color:#fff;background:rgba(0,0,0,.6);border:2px solid #fffbea;border-radius:0;min-width:48px;min-height:44px;padding:6px 8px;box-shadow:3px 3px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none}
+.tb.down{background:#ffd23f;color:#000;transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.tb.sm{min-width:44px;padding:6px}
+#tThr{width:150px;height:150px;font-size:16px;background:rgba(40,140,70,.75)}
+#tBrk{width:110px;height:96px;font-size:13px;background:rgba(180,40,30,.75)}
+#tHb{width:110px;height:72px;background:rgba(200,150,20,.7)}
+#rotate{display:none;position:absolute;left:50%;top:44%;transform:translateX(-50%);background:#000;border:2px solid #fffbea;padding:8px 12px;font-size:20px;color:#fffbea;white-space:nowrap}
+@media (orientation:portrait){#rotate{display:block}}
+@media (max-height:520px){.card{padding:16px 18px}.card h1{font-size:26px}#start .card p:not(.keep),#start .keys,#start h2{display:none}button.go{margin-top:12px}}
+body.touch #hint,body.touch #left{display:none}
+body.touch #score,body.touch #right,body.touch #tr,body.touch #flash{pointer-events:none}
+body.touch #right{right:auto;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));bottom:auto;width:auto;padding:6px 10px}
+body.touch #tach,body.touch #rpmTxt{display:none}
+body.touch #spdRow{margin:0;gap:14px}
+body.touch #spd{font-size:22px}body.touch #gear{font-size:24px;width:auto}
+body.touch #score{top:calc(max(8px,env(safe-area-inset-top)) + 54px);min-width:0;padding:4px 10px}
+body.touch #comboMeta{font-size:16px}body.touch .mw{display:none}
+body.touch #combo{font-size:18px}body.touch #total{display:none}
+body.touch #tr{width:130px;padding:6px}body.touch #map{width:112px;height:92px}body.touch #lapT{font-size:13px}
+body.touch #flash{top:30%;font-size:16px}
+body.touch #tPedals .man{display:none}body.touch.manual #tPedals .man{display:block}
+@media(max-height:430px){#tThr{width:120px;height:120px}#tBrk{width:96px;height:78px}#tHb{width:96px;height:58px}#steerBase{width:120px;height:120px;margin:-60px 0 0 -60px}}
 </style>
 </head>
 <body>
@@ -87,7 +119,7 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
 
 <div id="score" class="panel">
   <div id="combo" class="num">0</div>
-  <div id="comboMeta">angle <b id="ang" class="num">0°</b> · multiplier <b id="mult" class="num">x1.0</b></div>
+  <div id="comboMeta">angle <b id="ang" class="num">0°</b> <span class="mw">· multiplier</span> <b id="mult" class="num">x1.0</b></div>
   <div id="total">banked <span id="tot" class="num">0</span> · best run <span id="best" class="num">0</span></div>
 </div>
 <div id="flash"></div>
@@ -135,6 +167,24 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
   <div id="rpmTxt"><span><span id="rpm" class="num">900</span> rpm</span><span id="trans">auto</span></div>
 </div>
 
+<div id="touch" class="hidden" aria-label="Touch controls">
+  <div id="steerZone"><div id="steerBase"><div id="steerKnob"></div></div><div id="steerHint">drag left / right to steer</div></div>
+  <div id="tTop">
+    <button class="tb" data-key="KeyH">MENU</button><button class="tb" data-key="KeyV">CAM</button><button class="tb" data-key="KeyR">RESET</button><button class="tb" data-key="KeyT">TRACK</button>
+  </div>
+  <div id="tPedals">
+    <div class="tcol">
+      <button class="tb hold" id="tHb" data-key="Space">HAND<br>BRAKE</button>
+      <button class="tb hold" id="tBrk" data-key="KeyS">BRAKE</button>
+    </div>
+    <div class="tcol">
+      <div class="trow"><button class="tb hold sm" data-key="KeyC">CLUTCH</button><button class="tb sm man" data-key="KeyQ">−</button><button class="tb sm man" data-key="KeyE">+</button></div>
+      <button class="tb hold" id="tThr" data-key="KeyW">GAS</button>
+    </div>
+  </div>
+  <div id="rotate">Turn your phone sideways for the best view</div>
+</div>
+
 <div id="start" class="overlay">
   <div class="card panel">
     <h1>DRIFT <span>LAB</span></h1>
@@ -154,10 +204,11 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
       <div><span><kbd>T</kbd></span> free lot / easy track</div>
       <div><span><kbd>H</kbd> <kbd>Esc</kbd></span> settings</div>
     </div>
+    <p class="keep" style="font-size:18px;color:var(--dim)">On a phone or tablet: drag on the left half of the screen to steer; GAS, BRAKE and HANDBRAKE are on the right.</p>
     <p style="font-size:18px;color:var(--dim)">Gamepad works too: left stick steer, RT throttle, LT brake, A handbrake, X clutch, RB / LB shift, Y reset.</p>
     <button class="go" id="goBtn">FREE LOT</button>
     <button class="go" id="goTrack" style="margin-left:8px;background:#ffd23f;color:#000">EASY TRACK</button>
-    <p style="font-size:18px;color:var(--dim)">Switch any time with <kbd>T</kbd>. Grass is slippery, buildings and trees are solid.</p>
+    <p class="keep" style="font-size:18px;color:var(--dim)">Switch any time with <kbd>T</kbd>. Grass is slippery, buildings and trees are solid.</p>
   </div>
 </div>
 
@@ -370,7 +421,7 @@ function physStep(h) {
 
 /* ---------------- input ---------------- */
 const keys = {};
-let padSteer = null, padThr = 0, padBrk = 0, padHb = 0, padCl = 0, padPrev = [];
+let touchSteer = null, padSteer = null, padThr = 0, padBrk = 0, padHb = 0, padCl = 0, padPrev = [];
 let steerIn = 0, thrIn = 0, brkIn = 0, clutchPedal = 0;
 let started = false, paused = false, camMode = 0;
 addEventListener('keydown', e => {
@@ -388,6 +439,48 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ' || e.code === 'ControlLeft' || e.code === 'ControlRight') shift(-1);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
+
+/* ---------------- touch controls ---------------- */
+// Buttons act as virtual keys, so touch shares every keyboard behaviour (auto reverse, menus, shifting).
+// Steering is analog: drag sideways from where the finger lands, like a thumbstick.
+function enableTouch() {
+  if (document.body.classList.contains('touch')) return;
+  document.body.classList.add('touch'); $('touch').classList.remove('hidden');
+}
+if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) enableTouch();
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); }, { capture: true });
+const vKey = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code }));
+for (const b of document.querySelectorAll('#touch .tb')) {
+  const code = b.dataset.key, hold = b.classList.contains('hold');
+  const up = () => { if (!b.classList.contains('down')) return; b.classList.remove('down'); if (hold) vKey(code, false); };
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} b.classList.add('down');
+    if (!started && code !== 'KeyH') return;
+    vKey(code, true); if (!hold) setTimeout(() => { vKey(code, false); b.classList.remove('down'); }, 120);
+  });
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+{
+  const zone = $('steerZone'), base = $('steerBase'), knob = $('steerKnob');
+  let id = null, x0 = 0;
+  const range = () => Math.max(55, Math.min(110, innerWidth * 0.1));
+  const setKnob = v => { knob.style.transform = `translateX(${-v * range() * 0.6}px)`; };
+  zone.addEventListener('pointerdown', e => {
+    if (id !== null) return;
+    e.preventDefault(); id = e.pointerId; try { zone.setPointerCapture(id); } catch (_) {} x0 = e.clientX;
+    const r = zone.getBoundingClientRect();
+    base.style.left = (e.clientX - r.left) + 'px'; base.style.top = (e.clientY - r.top) + 'px'; base.classList.add('on');
+    $('steerHint').style.display = 'none'; touchSteer = 0; setKnob(0);
+  });
+  zone.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    const v = clamp(-(e.clientX - x0) / range(), -1, 1);
+    touchSteer = Math.sign(v) * Math.pow(Math.abs(v), 1.25); setKnob(v);
+  });
+  const end = e => { if (e.pointerId !== id) return; id = null; touchSteer = null; base.classList.remove('on'); setKnob(0); };
+  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+}
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
 function pollPad() {
@@ -430,7 +523,7 @@ function updateControls(dt) {
   const spd = Math.hypot(car.vx, car.vy), rampK = lerp(1, 0.45, clamp((spd - 5) / 25, 0, 1)); // gentler key ramp at speed
   if (tgt !== 0) steerIn = approach(steerIn, tgt, (Math.sign(tgt) !== Math.sign(steerIn) && steerIn !== 0 ? 9 : 4.2 * rampK) * rateMul * dt);
   else steerIn = approach(steerIn, 0, 7 * rateMul * dt);
-  const sIn = dbg.steer != null ? dbg.steer : padSteer !== null && Math.abs(padSteer) > 0.001 ? padSteer : steerIn;
+  const sIn = dbg.steer != null ? dbg.steer : touchSteer !== null ? touchSteer : padSteer !== null && Math.abs(padSteer) > 0.001 ? padSteer : steerIn;
 
   let wantThr = Math.max(up ? 1 : 0, padThr), wantBrk = Math.max(down ? 1 : 0, padBrk);
   const fs = fwdSpeed();
@@ -1198,6 +1291,7 @@ function drawMap() {
 const sliders = [['sAlign', 'align', v => v + '%'], ['sSens', 'sens', v => v + '%'], ['sLock', 'lock', v => v + '°'], ['sRate', 'rate', v => v + '%'], ['sGripR', 'gripR', v => v + '%'], ['sPow', 'pow', v => v + '%'], ['sPix', 'pixel', v => v === 1 ? 'off' : v + '×']];
 const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segTc', 'tc'], ['segAbs', 'abs'], ['segPal', 'palette'], ['segRot', 'camRot'], ['segUnit', 'unit'], ['segSnd', 'snd']];
 function syncSettings() {
+  document.body.classList.toggle('manual', S.trans === 'manual');
   for (const [id, key, f] of sliders) { $(id).value = S[key]; $('o' + id.slice(1)).textContent = f(+S[key]); }
   for (const [id, key] of segs) for (const b of $(id).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === String(S[key]));
 }
@@ -1291,7 +1385,7 @@ function frame(now) {
     const sp = Math.hypot(c.vx, c.vy), lx = sp > 1 ? c.vx / sp : 0, ly = sp > 1 ? c.vy / sp : 0;
     camLook.lerp(P3(c.x + lx * lead, c.y + ly * lead), firstFrame || !camWas0 ? 1 : Math.min(1, dt * 4));
     camLook.y = 0;
-    const hT = 36 + Math.min(40, st.speed * 0.9);
+    const hT = (36 + Math.min(40, st.speed * 0.9)) * (innerHeight < 520 ? 0.72 : 1);
     camH += (hT - camH) * Math.min(1, dt * 1.5);
     if (S.camRot === '1') { camUpYaw += wrapA(c.psi - camUpYaw) * Math.min(1, dt * 3); camera.up.set(Math.cos(camUpYaw), 0, -Math.sin(camUpYaw)); }
     else camera.up.set(0, 0, -1);
