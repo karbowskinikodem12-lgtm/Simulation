@@ -48,6 +48,11 @@ html,body{margin:0;height:100%;background:#0b0f15;color:var(--ink);font:15px/1.4
 #unit{font-size:13px;color:var(--dim);margin-left:4px}
 #gear{font-size:58px;font-weight:800;color:var(--acc);width:52px;text-align:center}
 #rpmTxt{font-size:13px;color:var(--dim);display:flex;justify-content:space-between;margin-top:4px}
+#tr{position:fixed;right:14px;top:14px;padding:10px 12px;width:200px}
+#lapT{font-size:32px;font-weight:800;margin:2px 0 4px}
+#lapT.bad{color:#ff8a3d}
+#lapBox .lbl b{color:var(--ink);font-weight:600}
+#map{display:block;width:176px;height:146px;margin-top:8px}
 #hint{position:fixed;left:14px;top:14px;padding:8px 12px;font-size:13px;color:var(--dim)}
 #hint b{color:var(--ink);font-weight:600}
 kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);font:600 12px Saira,sans-serif;color:var(--ink);text-align:center}
@@ -72,7 +77,7 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
 .seg button.on{background:var(--acc);color:#fff}
 .hidden{display:none!important}
 #pad{color:var(--ok)}
-@media(max-width:760px){#tires{display:none}#right{width:200px}#spd,#gear{font-size:46px}#combo{font-size:36px}#hint{display:none}}
+@media(max-width:760px){#tires{display:none}#right{width:200px}#spd,#gear{font-size:46px}#combo{font-size:36px}#hint{display:none}#tr{width:150px}#map{width:126px;height:105px}#lapT{font-size:24px}}
 @media(max-width:520px){#left{display:none}}
 </style>
 </head>
@@ -85,8 +90,13 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
   <div id="total">banked <span id="tot" class="num">0</span> · best run <span id="best" class="num">0</span></div>
 </div>
 <div id="flash"></div>
+<div id="tr" class="panel">
+  <div id="lapBox"><div class="lbl" id="lapN">lap</div><div id="lapT" class="num">0:00.00</div>
+  <div class="lbl">last <b id="lapL" class="num">–</b> · best <b id="lapB" class="num">–</b></div></div>
+  <canvas id="map" width="360" height="300" aria-label="Minimap"></canvas>
+</div>
 
-<div id="hint" class="panel"><kbd>H</kbd> settings &amp; controls · <kbd>R</kbd> reset · <kbd>V</kbd> camera <span id="pad"></span></div>
+<div id="hint" class="panel"><kbd>H</kbd> settings &amp; controls · <kbd>R</kbd> reset · <kbd>V</kbd> camera · <kbd>T</kbd> track <span id="pad"></span></div>
 
 <div id="left">
   <div id="wheelBox" class="panel">
@@ -140,10 +150,13 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
       <div><span><kbd>M</kbd></span> auto / manual gears</div>
       <div><span><kbd>V</kbd></span> camera</div>
       <div><span><kbd>R</kbd></span> reset car</div>
+      <div><span><kbd>T</kbd></span> free lot / easy track</div>
       <div><span><kbd>H</kbd> <kbd>Esc</kbd></span> settings</div>
     </div>
     <p style="font-size:13px;color:var(--dim)">Gamepad works too: left stick steer, RT throttle, LT brake, A handbrake, X clutch, RB / LB shift, Y reset.</p>
-    <button class="go" id="goBtn">DRIVE</button>
+    <button class="go" id="goBtn">FREE LOT</button>
+    <button class="go" id="goTrack" style="margin-left:8px;background:#f3f1ec;color:#10151c">EASY TRACK</button>
+    <p style="font-size:13px;color:var(--dim)">Switch any time with <kbd>T</kbd>.</p>
   </div>
 </div>
 
@@ -156,9 +169,11 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
       <div class="set"><label for="sLock">Steering lock <output id="oLock"></output></label><input type="range" id="sLock" min="30" max="65" step="1"><small>Maximum front wheel angle. Drift cars run 50–65° so they can hold big angle without spinning.</small></div>
       <div class="set"><label for="sRate">Steering speed <output id="oRate"></output></label><input type="range" id="sRate" min="40" max="160" step="5"><small>How fast the wheel turns with keys.</small></div>
       <div class="set"><label for="sGripR">Rear tire grip <output id="oGripR"></output></label><input type="range" id="sGripR" min="70" max="120" step="1"><small>Lower = slidier rear, easier to hold long drifts. Front grip stays fixed.</small></div>
-      <div class="set"><label for="sPow">Engine power <output id="oPow"></output></label><input type="range" id="sPow" min="60" max="180" step="5"><small>Torque multiplier. 100% ≈ 270 hp in a 1250 kg car.</small></div>
+      <div class="set"><label for="sPow">Engine power <output id="oPow"></output></label><input type="range" id="sPow" min="60" max="180" step="5"><small>Torque multiplier. 100% ≈ 215 hp in a 1250 kg car; push it up for a wilder, spinnier car.</small></div>
       <div class="set"><label>Differential</label><div class="seg" id="segDiff"><button data-v="welded">Welded</button><button data-v="lsd">LSD</button><button data-v="open">Open</button></div><small>Welded locks both rear wheels together, the classic drift setup. Open lets the inside wheel spin up and kill the slide.</small></div>
       <div class="set"><label>Gearbox</label><div class="seg" id="segTrans"><button data-v="auto">Auto</button><button data-v="manual">Manual</button></div><small>Handbrake also opens the clutch: <span class="seg" id="segHb" style="display:inline-flex;vertical-align:middle;margin-top:6px"><button data-v="1">On</button><button data-v="0">Off</button></span></small></div>
+      <div class="set"><label>ABS</label><div class="seg" id="segAbs"><button data-v="1">On</button><button data-v="0">Off</button></div><small>Stops the wheels locking under hard braking so you can still steer. The handbrake always locks.</small></div>
+      <div class="set"><label>Traction control</label><div class="seg" id="segTc"><button data-v="0">Off</button><button data-v="1">On</button></div><small>Trims throttle when the rear tires spin. Leave it off to drift; turn it on for clean laps.</small></div>
       <div class="set"><label>Units</label><div class="seg" id="segUnit"><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div></div>
       <div class="set"><label>Sound</label><div class="seg" id="segSnd"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
     </div>
@@ -170,6 +185,7 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
       <div><span><kbd>C</kbd></span> clutch</div>
       <div><span><kbd>E</kbd> <kbd>Q</kbd></span> shift</div>
       <div><span><kbd>M</kbd> <kbd>V</kbd> <kbd>R</kbd></span> gears · camera · reset</div>
+      <div><span><kbd>T</kbd></span> free lot / easy track</div>
     </div>
     <button class="go" id="closeSet">BACK TO THE LOT</button>
     <button class="go" id="defSet" style="background:transparent;border:1px solid var(--line);margin-left:8px">Defaults</button>
@@ -187,8 +203,9 @@ const approach = (v, t, d) => v < t ? Math.min(v + d, t) : Math.max(v - d, t);
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 const $ = id => document.getElementById(id);
 
+const dbg = { manual: false, steer: null };
 /* ---------------- settings ---------------- */
-const DEFAULTS = { align: 85, sens: 75, lock: 55, rate: 100, gripR: 100, pow: 100, diff: 'welded', trans: 'auto', hbClutch: '1', unit: 'kmh', snd: '1' };
+const DEFAULTS = { align: 85, sens: 85, lock: 55, rate: 100, gripR: 100, pow: 100, diff: 'welded', trans: 'auto', hbClutch: '1', tc: '0', abs: '1', unit: 'kmh', snd: '1' };
 let S = { ...DEFAULTS };
 try { Object.assign(S, JSON.parse(localStorage.getItem('driftlab.settings') || '{}')); } catch (e) {}
 let best = 0;
@@ -198,12 +215,12 @@ const save = () => { try { localStorage.setItem('driftlab.settings', JSON.string
 /* ---------------- vehicle model ---------------- */
 const C = {
   m: 1250, Iz: 2000, a: 1.20, b: 1.30, tw: 0.76, h: 0.47, R: 0.31, Iw: 1.1,
-  muF: 1.10, paF: 0.12, paR: 0.15, pk: 0.11, tailF: 0.88, tailR: 0.86, ls: 0.09, Fz0: 3000, rollF: 0.56,
+  muF: 1.10, paF: 0.12, paR: 0.15, pk: 0.11, tailF: 0.88, tailR: 0.86, tailX: 0.96, ls: 0.09, Fz0: 3000, rollF: 0.56,
   Ie: 0.24, idle: 900, limiter: 7600, shiftRpm: 7150,
   gears: [-3.30, 0, 3.25, 2.05, 1.45, 1.12, 0.92, 0.78], fin: 3.90, clutchCap: 700,
   brakeF: 1150, brakeR: 650, hand: 2800, CdA: 0.70, crr: 0.012, lsdPre: 120, lsdRamp: 0.45,
 };
-const TQ = [[0, 130], [1000, 215], [2000, 285], [3000, 340], [4000, 375], [5000, 385], [6000, 372], [7000, 340], [8000, 285]];
+const TQ = [[0, 100], [1000, 160], [2000, 205], [3000, 240], [4000, 262], [5000, 265], [6000, 250], [7000, 220], [8000, 180]];
 function torqueCurve(rpm) {
   if (rpm <= 0) return TQ[0][1];
   for (let i = 1; i < TQ.length; i++) if (rpm <= TQ[i][0]) {
@@ -224,7 +241,7 @@ const car = {
   x: 0, y: 0, psi: 0, vx: 0, vy: 0, r: 0,
   w: [0, 0, 0, 0], rot: [0, 0, 0, 0], steer: 0, dL: 0, dR: 0,
   eng: C.idle * RPM, gear: 2, clutch: 1, ax: 0, ay: 0,
-  Fz: [0, 0, 0, 0], s: [0, 0, 0, 0], sv: [0, 0, 0, 0], tq: 0,
+  Fz: [0, 0, 0, 0], s: [0, 0, 0, 0], sv: [0, 0, 0, 0], k: [0, 0, 0, 0], abs: [1, 1, 1, 1], tq: 0, tcCut: 1,
   shiftT: 0, shiftDir: 0, clRamp: 1, limT: 0, revT: 0,
 };
 function resetCar() {
@@ -277,10 +294,12 @@ function physStep(h) {
     const mu = (i < 2 ? C.muF : muR) * (1 - C.ls * (Fz[i] / C.Fz0 - 1));
     let fx = 0, fy = 0;
     if (s > 1e-9) {
-      const F = mu * Fz[i] * shape(s, i < 2 ? C.tailF : C.tailR);
+      // spinning tires keep most of their drive grip; sliding sideways loses more
+      const lat2 = sy * sy / (s * s);
+      const F = mu * Fz[i] * shape(s, C.tailX + ((i < 2 ? C.tailF : C.tailR) - C.tailX) * lat2);
       fx = F * sx / s; fy = -F * sy / s;
     }
-    c.s[i] = s; c.sv[i] = Math.hypot(c.w[i] * C.R - vl, vt);
+    c.s[i] = s; c.k[i] = k; c.sv[i] = Math.hypot(c.w[i] * C.R - vl, vt);
     Tt[i] = -fx * C.R;
     const cx = fx * cd - fy * sd, cy = fx * sd + fy * cd;
     Fxc += cx; Fyc += cy; Tz += px * cy - py * cx;
@@ -289,6 +308,10 @@ function physStep(h) {
   // engine
   const rpm = c.eng / RPM;
   let thr = ctl.thr;
+  // optional traction control: trims throttle when the rear wheels spin past ~12% slip
+  const kr = (c.k[2] + c.k[3]) / 2;
+  c.tcCut = S.tc === '1' ? approach(c.tcCut, clamp(1 - (kr - 0.12) * 6, 0.1, 1), h * 12) : 1;
+  thr *= c.tcCut;
   if (c.limT > 0) { c.limT -= h; thr = 0; }
   else if (rpm > C.limiter) { c.limT = 0.045; thr = 0; }
   let Te = thr * torqueCurve(rpm) * S.pow / 100 - (1 - thr) * (14 + rpm * 0.0062);
@@ -317,9 +340,10 @@ function physStep(h) {
   c.w[0] += Tt[0] / C.Iw * h; c.w[1] += Tt[1] / C.Iw * h;
   c.w[2] += TL / C.Iw * h; c.w[3] += TR / C.Iw * h;
   // brakes never reverse a wheel: they pull omega toward zero
-  const bf = C.brakeF * ctl.brk, br = C.brakeR * ctl.brk + C.hand * ctl.hb;
   for (let i = 0; i < 4; i++) {
-    const dw = (i < 2 ? bf : br) * h / C.Iw;
+    // ABS: release a wheel's service brake when it starts to lock (the handbrake is never modulated)
+    c.abs[i] = S.abs === '1' ? approach(c.abs[i], c.k[i] < -0.13 ? 0.15 : 1, h * 40) : 1;
+    const dw = ((i < 2 ? C.brakeF : C.brakeR) * ctl.brk * c.abs[i] + (i < 2 ? 0 : C.hand * ctl.hb)) * h / C.Iw;
     c.w[i] = Math.abs(c.w[i]) <= dw ? 0 : c.w[i] - Math.sign(c.w[i]) * dw;
     c.rot[i] += c.w[i] * h;
   }
@@ -351,7 +375,8 @@ addEventListener('keydown', e => {
   if (!started) return;
   if (e.code === 'KeyH' || e.code === 'Escape') toggleSettings();
   if (paused) return;
-  if (e.code === 'KeyR') resetCar();
+  if (e.code === 'KeyR') setLocation(trackMode);
+  if (e.code === 'KeyT') { setLocation(!trackMode); flash(trackMode ? 'EASY TRACK' : 'FREE LOT', '#fff'); }
   if (e.code === 'KeyV') camMode = (camMode + 1) % 4;
   if (e.code === 'KeyM') { S.trans = S.trans === 'auto' ? 'manual' : 'auto'; save(); syncSettings(); flash(S.trans === 'auto' ? 'AUTO' : 'MANUAL', '#fff'); }
   if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') shift(1);
@@ -374,7 +399,7 @@ function pollPad() {
   if (started && !paused) {
     if (pressed(5)) shift(1);
     if (pressed(4)) shift(-1);
-    if (pressed(3)) resetCar();
+    if (pressed(3)) setLocation(trackMode);
     if (pressed(8)) camMode = (camMode + 1) % 4;
   }
   if (pressed(9) && started) toggleSettings();
@@ -397,9 +422,10 @@ function updateControls(dt) {
   const rateMul = S.rate / 100;
   // keyboard steering: a smoothed "virtual wheel" input
   const tgt = (left ? 1 : 0) - (right ? 1 : 0);
-  if (tgt !== 0) steerIn = approach(steerIn, tgt, (Math.sign(tgt) !== Math.sign(steerIn) && steerIn !== 0 ? 9 : 4.2) * rateMul * dt);
+  const spd = Math.hypot(car.vx, car.vy), rampK = lerp(1, 0.45, clamp((spd - 5) / 25, 0, 1)); // gentler key ramp at speed
+  if (tgt !== 0) steerIn = approach(steerIn, tgt, (Math.sign(tgt) !== Math.sign(steerIn) && steerIn !== 0 ? 9 : 4.2 * rampK) * rateMul * dt);
   else steerIn = approach(steerIn, 0, 7 * rateMul * dt);
-  const sIn = padSteer !== null && Math.abs(padSteer) > 0.001 ? padSteer : steerIn;
+  const sIn = dbg.steer != null ? dbg.steer : padSteer !== null && Math.abs(padSteer) > 0.001 ? padSteer : steerIn;
 
   let wantThr = Math.max(up ? 1 : 0, padThr), wantBrk = Math.max(down ? 1 : 0, padBrk);
   const fs = fwdSpeed();
@@ -421,11 +447,12 @@ function updateControls(dt) {
   const rpm = car.eng / RPM;
   let thr = thrIn;
   if (car.shiftT > 0) {
-    car.shiftT -= dt; car.clRamp = 0;
-    // lift on upshift; on a downshift blip the throttle until the revs match the wheels
-    const match = Math.abs((car.w[2] + car.w[3]) / 2 * C.gears[car.gear] * C.fin) / RPM;
+    car.shiftT -= dt; car.clRamp = 0; car.shiftHeld = (car.shiftHeld || 0) + dt;
+    // lift on upshift; on a downshift blip the throttle and keep the clutch open until the revs match
+    const match = Math.max(Math.abs((car.w[2] + car.w[3]) / 2), Math.abs(fs) / C.R) * Math.abs(C.gears[car.gear] * C.fin) / RPM;
     thr = car.shiftDir > 0 || car.gear < 2 ? 0 : rpm < match ? 1 : 0;
-  } else car.clRamp = Math.min(1, car.clRamp + dt * 9);
+    if (car.shiftDir < 0 && car.gear >= 2 && rpm < match - 250 && car.shiftHeld < 0.45) car.shiftT = Math.max(car.shiftT, dt);
+  } else { car.shiftHeld = 0; car.clRamp = Math.min(1, car.clRamp + dt * (car.shiftDir < 0 ? 6 : 9)); }
   car.shiftCool = Math.max(0, (car.shiftCool || 0) - dt);
   const sliding = Math.abs(Math.atan2(-car.vx * Math.sin(car.psi) + car.vy * Math.cos(car.psi), Math.abs(fs) + 0.1)) > 12 * DEG;
   if (sliding) car.shiftCool = Math.max(car.shiftCool, 0.5); // auto box holds its gear through a drift
@@ -453,8 +480,8 @@ function updateControls(dt) {
   let aligned = vx > 0.5 ? Math.atan2(vy + car.r * C.a, vx) : 0;
   aligned = clamp(aligned * clamp((speed - 1) / 4, 0, 1), -lock, lock);
   // speed-sensitive input range: the geometric angle for ~1.1 g plus a margin of tire slip
-  const gripAngle = Math.min(lock, Math.atan((C.a + C.b) * 10.8 / Math.max(1, speed * speed)) + 10 * DEG);
-  const range = lerp(lock, gripAngle, S.sens / 100);
+  const gripAngle = Math.min(lock, Math.atan((C.a + C.b) * 10.8 / Math.max(1, speed * speed)) + 3 * DEG);
+  const range = lock * Math.pow(gripAngle / lock, S.sens / 100);
   const target = clamp(aligned * S.align / 100 + sIn * range, -lock, lock);
   const maxRate = 6.5 * rateMul * dt;
   car.steer += clamp((target - car.steer) * Math.min(1, dt * 22), -maxRate, maxRate);
@@ -516,14 +543,14 @@ sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
 
 // ground: 25 m tiles of asphalt with concrete seams; follows the car so the lot never ends
-function asphaltTexture() {
+function asphaltTexture(base = '#2b2e33', seams = true, amp = 34) {
   const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N;
   const g = cv.getContext('2d');
-  g.fillStyle = '#2b2e33'; g.fillRect(0, 0, N, N);
+  g.fillStyle = base; g.fillRect(0, 0, N, N);
   const img = g.getImageData(0, 0, N, N), d = img.data;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < d.length; i += 4) {
-    const n = (rnd() - 0.5) * 34 + (rnd() < 0.04 ? 30 : 0) - (rnd() < 0.03 ? 22 : 0);
+    const n = (rnd() - 0.5) * amp + (rnd() < 0.04 ? 30 : 0) - (rnd() < 0.03 ? 22 : 0);
     d[i] += n; d[i + 1] += n; d[i + 2] += n + 2;
   }
   g.putImageData(img, 0, 0);
@@ -531,7 +558,7 @@ function asphaltTexture() {
     g.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '90,90,95'},${0.04 + rnd() * 0.05})`;
     g.beginPath(); g.ellipse(rnd() * N, rnd() * N, 30 + rnd() * 140, 20 + rnd() * 90, rnd() * 3, 0, 7); g.fill();
   }
-  g.fillStyle = 'rgba(15,15,17,.85)'; g.fillRect(0, 0, N, 5); g.fillRect(0, 0, 5, N);
+  if (seams) { g.fillStyle = 'rgba(15,15,17,.85)'; g.fillRect(0, 0, N, 5); g.fillRect(0, 0, 5, N); }
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -696,6 +723,7 @@ function addSkid(i, x, z, dx, dz, a) {
 
 // cones that can be knocked over
 const cones = [];
+let placeCone;
 {
   const cg = new THREE.ConeGeometry(0.17, 0.7, 14), bg = new THREE.BoxGeometry(0.4, 0.04, 0.4), rg = new THREE.CylinderGeometry(0.105, 0.125, 0.12, 14);
   const om = new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.55 }), wm = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.4 }), km = new THREE.MeshStandardMaterial({ color: 0x1a1a1a });
@@ -707,6 +735,7 @@ const cones = [];
     g.position.copy(P3(x, y)); scene.add(g);
     cones.push({ g, x, y, hz: 0, vx: 0, vy: 0, vz: 0, tilt: 0, tiltDir: 0, spin: 0, hit: false, home: [x, y] });
   };
+  placeCone = place;
   for (const cx of [-30, 30]) for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; place(cx + Math.cos(a) * 1.4, 55 + Math.sin(a) * 1.4); }
   for (let i = -5; i <= 5; i++) place(i * 16, -40);
   for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; place(75 + Math.cos(a) * 18, 10 + Math.sin(a) * 18); }
@@ -744,6 +773,126 @@ function updateCones(dt) {
   }
 }
 function resetCones() { for (const k of cones) { Object.assign(k, { x: k.home[0], y: k.home[1], hz: 0, vx: 0, vy: 0, vz: 0, tilt: 0, hit: false }); k.g.position.copy(P3(k.x, k.y)); k.g.rotation.set(0, 0, 0); } }
+
+/* ---------------- easy track ---------------- */
+// a wide (14 m), flowing circuit south of the lot; centreline is a closed Catmull-Rom spline
+const TW = 7; // half width
+const trk = (() => {
+  const raw = [[0, 0], [80, 0], [130, 15], [150, 55], [130, 95], [85, 105], [50, 85], [10, 95], [-40, 110], [-95, 95], [-120, 55], [-105, 15], [-60, 0]];
+  const curve = new THREE.CatmullRomCurve3(raw.map(([x, y]) => new THREE.Vector3(x, y - 330, 0)), true, 'centripetal');
+  const len = curve.getLength(), N = Math.round(len / 2);
+  const pts = curve.getSpacedPoints(N).slice(0, N);
+  const px = [], py = [], tx = [], ty = [], kv = [];
+  for (let i = 0; i < N; i++) { px.push(pts[i].x); py.push(pts[i].y); }
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N, h = (i - 1 + N) % N;
+    const dx = px[j] - px[h], dy = py[j] - py[h], l = Math.hypot(dx, dy);
+    tx.push(dx / l); ty.push(dy / l);
+  }
+  for (let i = 0; i < N; i++) { // curvature from heading change over +-3 samples
+    const a = (i - 3 + N) % N, b = (i + 3) % N;
+    kv.push(wrapA(Math.atan2(ty[b], tx[b]) - Math.atan2(ty[a], tx[a])) / 12);
+  }
+  return { N, len, px, py, tx, ty, kv };
+})();
+{
+  const { N, px, py, tx, ty, kv } = trk;
+  // ribbon between two lateral offsets, optionally only where pred(i) holds
+  const ribbon = (o0, o1, h, mat, pred, colorAt) => {
+    const pos = [], col = [], uv = [], idx = [];
+    let d = 0;
+    for (let i = 0; i <= N; i++) {
+      const k = i % N, nx = -ty[k], ny = tx[k];
+      if (i > 0) d += Math.hypot(px[k] - px[(i - 1) % N], py[k] - py[(i - 1) % N]);
+      for (const o of [o0, o1]) { pos.push(px[k] + nx * o, h, -(py[k] + ny * o)); uv.push(o === o0 ? 0 : 1, d / 14); }
+      if (colorAt) { const c = colorAt(k); col.push(...c, ...c); }
+      if (i > 0 && (!pred || pred(k))) { const v = i * 2; idx.push(v - 2, v, v - 1, v - 1, v, v + 1); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    if (colorAt) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); return m;
+  };
+  const rt = asphaltTexture('#1d1f23', false, 20); rt.wrapS = rt.wrapT = THREE.RepeatWrapping;
+  const off = { polygonOffset: true, polygonOffsetFactor: -1 };
+  ribbon(-TW, TW, 0.006, new THREE.MeshStandardMaterial({ map: rt, roughness: 0.85, ...off }));
+  const white = new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -3 });
+  ribbon(TW - 0.5, TW - 0.25, 0.01, white); ribbon(-TW + 0.25, -TW + 0.5, 0.01, white);
+  // red/white kerbs on the corners, on whichever side is the inside of the bend
+  const kerbMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -3 });
+  const stripe = k => (Math.floor(k / 2) % 2 ? [0.85, 0.08, 0.06] : [0.92, 0.92, 0.9]);
+  ribbon(TW, TW + 1.3, 0.03, kerbMat, k => kv[k] > 0.012, stripe);    // left side = inside of a left-hander
+  ribbon(-TW - 1.3, -TW, 0.03, kerbMat, k => kv[k] < -0.012, stripe); // right side = inside of a right-hander
+  // start / finish chequers across the track at sample 0
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 32;
+  const g = cv.getContext('2d');
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#eee'; g.fillRect(i * 16, j * 16, 16, 16); }
+  const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace;
+  const sf = new THREE.Mesh(new THREE.PlaneGeometry(2 * TW, 1.75), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -4 }));
+  sf.rotation.order = 'YXZ'; sf.rotation.y = Math.atan2(ty[0], tx[0]); sf.rotation.x = -Math.PI / 2; sf.rotation.z = Math.PI / 2;
+  sf.position.copy(P3(px[0], py[0], 0.014)); scene.add(sf);
+  // gantry posts at the line
+  const postG = new THREE.BoxGeometry(0.3, 5, 0.3), barG = new THREE.BoxGeometry(0.4, 0.8, 2 * TW + 4);
+  const postM = new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.5 });
+  for (const sgn of [1, -1]) { const m = new THREE.Mesh(postG, postM); m.position.copy(P3(px[0] - ty[0] * (TW + 2) * sgn, py[0] + tx[0] * (TW + 2) * sgn, 2.5)); m.castShadow = true; scene.add(m); }
+  const bar = new THREE.Mesh(barG, new THREE.MeshStandardMaterial({ color: 0xff4d2e, emissive: 0x401006, roughness: 0.5 }));
+  bar.position.copy(P3(px[0], py[0], 5)); bar.rotation.y = Math.atan2(ty[0], tx[0]); bar.castShadow = true; scene.add(bar);
+  // cones on the outside of the bends, and floodlights around the circuit
+  for (let i = 0; i < N; i += 6) if (Math.abs(kv[i]) > 0.016) { const sg = -Math.sign(kv[i]); placeCone(px[i] - ty[i] * (TW + 3) * sg, py[i] + tx[i] * (TW + 3) * sg); }
+  const pole = new THREE.CylinderGeometry(0.18, 0.25, 14, 8), pm = new THREE.MeshStandardMaterial({ color: 0x59606a, roughness: 0.6 });
+  const hm = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d0, emissiveIntensity: 2.5 }), head = new THREE.BoxGeometry(2, 0.4, 0.7);
+  for (let i = 0; i < N; i += Math.round(N / 12)) {
+    const sg = kv[i] >= 0 ? -1 : 1, x = px[i] - ty[i] * (TW + 14) * sg, y = py[i] + tx[i] * (TW + 14) * sg;
+    const p = new THREE.Mesh(pole, pm); p.position.copy(P3(x, y, 7)); scene.add(p);
+    const hd = new THREE.Mesh(head, hm); hd.position.copy(P3(x, y, 14.2)); hd.lookAt(P3(px[i], py[i], 0)); scene.add(hd);
+  }
+}
+// lap timing
+const lap = { idx: -1, prev: -1, start: 0, armed: false, half: false, valid: true, last: 0, best: 0, n: 0, off: 0, near: false };
+let simTime = 0, trackMode = false;
+try { lap.best = +localStorage.getItem('driftlab.bestLap') || 0; } catch (e) {}
+function nearestSample(x, y) {
+  let bi = 0, bd = Infinity;
+  for (let i = 0; i < trk.N; i++) { const d = (trk.px[i] - x) ** 2 + (trk.py[i] - y) ** 2; if (d < bd) { bd = d; bi = i; } }
+  return bi;
+}
+function updateLap() {
+  const i = nearestSample(car.x, car.y), N = trk.N;
+  const lat = (car.x - trk.px[i]) * -trk.ty[i] + (car.y - trk.py[i]) * trk.tx[i];
+  const dist = Math.hypot(car.x - trk.px[i], car.y - trk.py[i]);
+  lap.near = dist < TW + 40;
+  lap.off = Math.abs(lat) - TW;
+  if (!lap.near) { lap.armed = false; lap.prev = -1; return; }
+  if (lap.off > 1.5 && lap.armed && lap.valid) { lap.valid = false; flash('TRACK LIMITS', '#ff8a3d'); }
+  if (i > 0.4 * N && i < 0.6 * N) lap.half = true;
+  const p = lap.prev;
+  if (p >= 0) {
+    if (p > 0.85 * N && i < 0.15 * N) { // crossed the line going forward
+      if (lap.armed && lap.half) {
+        const t = simTime - lap.start;
+        lap.last = t; lap.n++;
+        if (lap.valid && (!lap.best || t < lap.best)) { lap.best = t; try { localStorage.setItem('driftlab.bestLap', t); } catch (e) {} flash('BEST LAP ' + fmtT(t), '#ffc64a'); }
+        else flash((lap.valid ? 'LAP ' : 'INVALID ') + fmtT(t), lap.valid ? '#5be08a' : '#ff8a3d');
+      }
+      lap.armed = true; lap.half = false; lap.valid = true; lap.start = simTime;
+    } else if (p < 0.15 * N && i > 0.85 * N) lap.armed = false; // backwards over the line
+  }
+  lap.prev = i; lap.idx = i;
+}
+const fmtT = t => { const m = Math.floor(t / 60), sec = t - m * 60; return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(2); };
+function placeOnTrack() {
+  const i = trk.N - 8; // a few metres before the line
+  resetCar();
+  Object.assign(car, { x: trk.px[i], y: trk.py[i], psi: Math.atan2(trk.ty[i], trk.tx[i]) });
+  Object.assign(lap, { prev: -1, armed: false, half: false, valid: true });
+}
+function setLocation(onTrack) {
+  trackMode = onTrack;
+  if (onTrack) placeOnTrack(); else resetCar();
+  resetCones(); for (let i = 0; i < 4; i++) lastMark[i] = null; firstFrame = true;
+}
 
 /* ---------------- audio ---------------- */
 let A = null;
@@ -841,12 +990,39 @@ function updateHud(st, ang) {
   $('ang').textContent = Math.round(ang) + '°';
   $('mult').textContent = 'x' + mult.toFixed(1);
   $('tot').textContent = total.toLocaleString();
+  $('lapBox').classList.toggle('hidden', !lap.near);
+  $('lapN').textContent = lap.armed ? 'lap ' + (lap.n + 1) + (lap.valid ? '' : ' · invalid') : 'cross the line to start';
+  $('lapT').textContent = fmtT(lap.armed ? simTime - lap.start : 0);
+  $('lapT').classList.toggle('bad', lap.armed && !lap.valid);
+  $('lapL').textContent = lap.last ? fmtT(lap.last) : '–';
+  $('lapB').textContent = lap.best ? fmtT(lap.best) : '–';
   $('best').textContent = best.toLocaleString();
+}
+
+const mapCv = $('map'), mg = mapCv.getContext('2d');
+function drawMap() {
+  const W = mapCv.width, Hh = mapCv.height;
+  mg.clearRect(0, 0, W, Hh);
+  // view: around the car, wide enough to show the whole track when on it
+  const sc = lap.near ? Math.min(W / 300, Hh / 140) * 0.92 : W / 260;
+  const cx = lap.near ? 15 : car.x, cy = lap.near ? -275 : car.y;
+  const X = x => W / 2 + (x - cx) * sc, Y = y => Hh / 2 - (y - cy) * sc;
+  mg.lineJoin = 'round'; mg.lineCap = 'round';
+  mg.strokeStyle = 'rgba(255,255,255,.22)'; mg.lineWidth = 2 * TW * sc;
+  mg.beginPath(); for (let i = 0; i <= trk.N; i++) { const k = i % trk.N; i ? mg.lineTo(X(trk.px[k]), Y(trk.py[k])) : mg.moveTo(X(trk.px[k]), Y(trk.py[k])); } mg.stroke();
+  mg.strokeStyle = 'rgba(255,255,255,.55)'; mg.lineWidth = 1.5;
+  mg.stroke();
+  mg.strokeStyle = 'rgba(255,255,255,.3)'; mg.lineWidth = 1.5;
+  for (const x of [-30, 30]) { mg.beginPath(); mg.arc(X(x), Y(55), 22 * sc, 0, 7); mg.stroke(); }
+  mg.fillStyle = '#ff4d2e'; mg.fillRect(X(trk.px[0]) - 3, Y(trk.py[0]) - 3, 6, 6);
+  const hx = Math.cos(car.psi), hy = Math.sin(car.psi), x0 = X(car.x), y0 = Y(car.y), s = Math.max(9, 5 * sc);
+  mg.fillStyle = '#fff'; mg.beginPath();
+  mg.moveTo(x0 + hx * s, y0 - hy * s); mg.lineTo(x0 - hx * s * 0.6 - hy * s * 0.55, y0 + hy * s * 0.6 - hx * s * 0.55); mg.lineTo(x0 - hx * s * 0.6 + hy * s * 0.55, y0 + hy * s * 0.6 + hx * s * 0.55); mg.fill();
 }
 
 /* ---------------- settings UI ---------------- */
 const sliders = [['sAlign', 'align', v => v + '%'], ['sSens', 'sens', v => v + '%'], ['sLock', 'lock', v => v + '°'], ['sRate', 'rate', v => v + '%'], ['sGripR', 'gripR', v => v + '%'], ['sPow', 'pow', v => v + '%']];
-const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segUnit', 'unit'], ['segSnd', 'snd']];
+const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segTc', 'tc'], ['segAbs', 'abs'], ['segUnit', 'unit'], ['segSnd', 'snd']];
 function syncSettings() {
   for (const [id, key, f] of sliders) { $(id).value = S[key]; $('o' + id.slice(1)).textContent = f(+S[key]); }
   for (const [id, key] of segs) for (const b of $(id).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === String(S[key]));
@@ -861,17 +1037,18 @@ function toggleSettings() {
 }
 $('closeSet').addEventListener('click', toggleSettings);
 $('defSet').addEventListener('click', () => { S = { ...DEFAULTS }; save(); syncSettings(); });
-$('goBtn').addEventListener('click', () => { started = true; $('start').classList.add('hidden'); initAudio(); A?.ctx.resume?.(); $('goBtn').blur(); });
+const begin = onTrack => { started = true; $('start').classList.add('hidden'); initAudio(); A?.ctx.resume?.(); document.activeElement?.blur(); setLocation(onTrack); };
+$('goBtn').addEventListener('click', () => begin(false));
+$('goTrack').addEventListener('click', () => begin(true));
 addEventListener('keydown', e => { if (!started && (e.code === 'Enter' || e.code === 'Space')) $('goBtn').click(); });
 
 /* ---------------- main loop ---------------- */
 resetCar();
 const H = 1 / 2400;
-const dbg = { manual: false };
+
 let acc = 0, last = performance.now(), camYaw = car.psi, fovNow = 62;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV = new THREE.Vector3();
 let st = { sIn: 0, aligned: 0, speed: 0, vx: 0, vy: 0 }, ang = 0, firstFrame = true;
-addEventListener('keydown', e => { if (e.code === 'KeyR' && started && !paused) { resetCones(); for (let i = 0; i < 4; i++) lastMark[i] = null; firstFrame = true; } });
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -883,6 +1060,7 @@ function frame(now) {
     acc += dt;
     while (acc >= H) { physStep(H); acc -= H; }
     ang = updateScore(dt, st);
+    simTime += dt; updateLap();
   } else if (!started) { // idle showcase: car sits with engine idling
     st = updateControls(0);
   }
@@ -957,7 +1135,7 @@ function frame(now) {
   firstFrame = false;
 
   hudT += dt;
-  if (hudT > 1 / 30) { updateHud(st, ang); hudT = 0; }
+  if (hudT > 1 / 30) { updateHud(st, ang); drawMap(); hudT = 0; }
   renderer.render(scene, camera);
 }
 addEventListener('resize', () => {
@@ -966,7 +1144,7 @@ addEventListener('resize', () => {
   smokeMat.uniforms.scale.value = innerHeight / 2;
 });
 requestAnimationFrame(frame);
-window.__drift = { car, ctl, S, keys, dbg, tick(dt) { const st = updateControls(dt); for (let t = 0; t < dt - 1e-9; t += H) physStep(H); updateScore(dt, st); return st; } };
+window.__drift = { car, ctl, S, keys, dbg, tick(dt) { const st = updateControls(dt); for (let t = 0; t < dt - 1e-9; t += H) physStep(H); updateScore(dt, st); simTime += dt; updateLap(); return st; }, setLocation, trk, lap };
 }
 </script>
 </body>

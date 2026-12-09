@@ -148,4 +148,8 @@ Physics (all in `drift/index.html`, fixed 2400 Hz step):
 - **Drivetrain:** engine torque curve with rev limiter and engine braking, a friction clutch (you can clutch-kick), a 6-speed gearbox (auto with rev-matched downshifts, or manual), and a welded / LSD / open differential.
 - **Steering:** keyboard input drives a virtual steering rack. With no input, the front wheels self-align toward the direction of travel (like caster), so countersteer happens on its own; speed-sensitive range keeps it smooth at speed.
 
-Controls: W/S throttle & brake, A/D steer, Space handbrake, C clutch, E/Q shift, M auto/manual, V camera, R reset, H settings. Gamepad supported.
+- **Driver aids:** ABS (on by default) and optional traction control.
+
+Locations: the free lot (skidpad circles, slalom, cone rings) and an **easy track**, a wide 665 m circuit with kerbs, lap timer, track limits, best-lap memory and a minimap.
+
+Controls: W/S throttle & brake, A/D steer, Space handbrake, C clutch, E/Q shift, M auto/manual, T lot/track, V camera, R reset, H settings. Gamepad supported.
