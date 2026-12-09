@@ -140,7 +140,7 @@ Pomysły na kolejne wersje: kandydaci na wiceprezydenta, okręgi kongresowe i wy
 
 ## Drift Lab (`drift/`)
 
-A separate, standalone browser game: a realistic RWD drift sandbox on an open asphalt lot. Open `drift/index.html` directly in a browser (or `npm run dev` → http://localhost:5173/drift/). No build step; Three.js loads from a CDN.
+A separate, standalone browser game: a realistic RWD drift sandbox with a retro top-down look (low-res pixels, dithered palette, pixel-font HUD). The world has a parking lot, grass (slippery), solid buildings and trees, and a road to the track. V switches to chase or in-car cameras; pixel size and palette are in settings. Open `drift/index.html` directly in a browser (or `npm run dev` → http://localhost:5173/drift/). No build step; Three.js loads from a CDN.
 
 Physics (all in `drift/index.html`, fixed 2400 Hz step):
 - **Tires:** per-wheel slip angle + slip ratio, combined-slip friction circle, a falloff past the peak, and load sensitivity.

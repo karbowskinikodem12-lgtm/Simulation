@@ -4,80 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drift Lab</title>
-<meta name="claude:search" content="A 3D car drifting sandbox in the browser with a simulation-style physics model: per-wheel tire slip, weight transfer, engine, clutch, gearbox and welded or limited-slip differential. You drive a rear-wheel-drive coupe on an open asphalt lot with cones and painted skidpad circles, sliding it sideways for drift points. Dark night-lot look with tire smoke, skid marks, engine sound and a racing HUD. Similar to a drift simulator or car physics playground.">
+<meta name="claude:search" content="A retro top-down car drifting game in the browser with a simulation-style physics model: per-wheel tire grip, weight transfer, engine, clutch, gearbox and differential. You drive a rear-wheel-drive coupe around a parking lot, grass fields, rooftops and trees, or lap an easy race track, sliding it sideways for drift points. Chunky pixel graphics with a dithered colour palette, tire smoke, skid marks and an arcade pixel-font HUD. Similar to 90s overhead driving games and drift simulators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: a tuned street car at a night practice lot; terse, mechanical, confident.
-IDEA: a dashboard cluster and a pit-wall telemetry screen laid over the windshield view.
-PICTURE: the full-bleed 3D lot itself; the car sliding in smoke is the whole first screen.
-COLOUR and TYPE: asphalt black-blue, chalk white, one hot red-orange accent; Saira Condensed numerals.
-LAYOUT: score top centre, steering + tire telemetry bottom left, speed/gear/tach bottom right.
+VOICE: a 90s arcade cabinet: loud, chunky, a little cheeky.
+IDEA: an overhead driving game seen through a low-resolution CRT-era frame buffer.
+PICTURE: the full-bleed pixelated top-down world; the car sliding in smoke is the whole first screen.
+COLOUR and TYPE: black boxes with white 2px frames, hot red-orange and sunny yellow accents; Press Start 2P + VT323.
+LAYOUT: score top centre, lap + map top right, steering + tires bottom left, speed/gear/tach bottom right.
 */
-:root{color-scheme:dark;--ink:#f3f1ec;--dim:#9aa3ad;--acc:#ff4d2e;--ok:#5be08a;--warn:#ffc64a;--panel:rgba(10,14,20,.62);--line:rgba(255,255,255,.12)}
+:root{color-scheme:dark;--ink:#fffbea;--dim:#b8c0c8;--acc:#ff4d2e;--ok:#5be08a;--warn:#ffd23f;--panel:rgba(0,0,0,.72);--line:#fffbea}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#0b0f15;color:var(--ink);font:15px/1.45 Saira,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#0b0f15;color:var(--ink);font:20px/1.15 VT323,ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none}
 #view{position:fixed;inset:0}
-#view canvas{display:block;width:100%;height:100%}
-.num{font-family:"Saira Condensed",Saira,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#view canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.num{font-family:"Press Start 2P",ui-monospace,monospace;line-height:1}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.55)}
 #score{position:fixed;top:14px;left:50%;transform:translateX(-50%);text-align:center;padding:10px 22px 12px;min-width:240px;transition:opacity .3s}
-#combo{font-size:46px;font-weight:800;letter-spacing:.5px}
+#combo{font-size:28px;margin:4px 0 6px}
 #combo.live{color:var(--acc)}
-#comboMeta{font-size:14px;color:var(--dim);margin-top:4px;white-space:nowrap}
+#comboMeta{font-size:20px;color:var(--dim);margin-top:4px;white-space:nowrap}
 #comboMeta b{color:var(--ink);font-weight:600}
-#total{font-size:13px;color:var(--dim);margin-top:6px;white-space:nowrap}
-#flash{position:fixed;top:132px;left:50%;transform:translateX(-50%);font:800 30px "Saira Condensed",sans-serif;letter-spacing:1px;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#total{font-size:18px;color:var(--dim);margin-top:6px;white-space:nowrap}
+#flash{position:fixed;top:132px;left:50%;transform:translateX(-50%);font:20px "Press Start 2P",monospace;color:#fff;white-space:nowrap;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;text-shadow:3px 3px 0 #000}
 #flash.on{opacity:1;transform:translateX(-50%) translateY(-6px)}
 #left{position:fixed;left:14px;bottom:14px;display:flex;gap:12px;align-items:flex-end}
 #wheelBox{padding:10px;width:150px;text-align:center}
 #wheelBox svg{width:126px;height:126px;display:block;margin:0 auto}
-.lbl{font-size:12px;color:var(--dim)}
+.lbl{font-size:18px;color:var(--dim)}
 #tires{padding:10px 12px;width:118px}
 #tireGrid{position:relative;height:118px;margin-top:6px}
-.tire{position:absolute;width:22px;height:38px;border-radius:5px;background:#2a3038;border:1px solid rgba(255,255,255,.18);transform-origin:50% 50%}
-.tire i{position:absolute;left:0;right:0;bottom:0;border-radius:4px;background:var(--ok)}
+.tire{position:absolute;width:22px;height:38px;border-radius:0;background:#2a3038;border:2px solid #fffbea;transform-origin:50% 50%}
+.tire i{position:absolute;left:0;right:0;bottom:0;border-radius:0;background:var(--ok)}
 #pedals{display:flex;gap:6px;height:56px;margin-top:8px;align-items:flex-end;justify-content:center}
-.ped{width:14px;height:100%;background:#20262e;border-radius:4px;position:relative;overflow:hidden}
+.ped{width:14px;height:100%;background:#20262e;border:2px solid #fffbea;border-radius:0;position:relative;overflow:hidden}
 .ped i{position:absolute;left:0;right:0;bottom:0;height:0}
 #right{position:fixed;right:14px;bottom:14px;padding:12px 16px 14px;width:250px}
 #tach{width:100%;height:84px;display:block}
 #spdRow{display:flex;align-items:flex-end;justify-content:space-between;margin-top:-4px}
-#spd{font-size:58px;font-weight:800}
-#unit{font-size:13px;color:var(--dim);margin-left:4px}
-#gear{font-size:58px;font-weight:800;color:var(--acc);width:52px;text-align:center}
-#rpmTxt{font-size:13px;color:var(--dim);display:flex;justify-content:space-between;margin-top:4px}
+#spd{font-size:34px}
+#unit{font-size:18px;color:var(--dim);margin-left:4px}
+#gear{font-size:40px;color:var(--warn);width:52px;text-align:center}
+#rpmTxt{font-size:18px;color:var(--dim);display:flex;justify-content:space-between;margin-top:4px}
 #tr{position:fixed;right:14px;top:14px;padding:10px 12px;width:200px}
-#lapT{font-size:32px;font-weight:800;margin:2px 0 4px}
+#lapT{font-size:20px;margin:6px 0}
 #lapT.bad{color:#ff8a3d}
 #lapBox .lbl b{color:var(--ink);font-weight:600}
-#map{display:block;width:176px;height:146px;margin-top:8px}
-#hint{position:fixed;left:14px;top:14px;padding:8px 12px;font-size:13px;color:var(--dim)}
+#map{display:block;width:176px;height:146px;margin-top:8px;image-rendering:pixelated;background:#2f5a2a;border:2px solid #fffbea}
+#hint{position:fixed;left:14px;top:14px;padding:6px 10px;font-size:18px;color:var(--dim)}
 #hint b{color:var(--ink);font-weight:600}
-kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);font:600 12px Saira,sans-serif;color:var(--ink);text-align:center}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(10,14,20,.55),rgba(5,7,10,.88));z-index:10;padding:20px}
+kbd{display:inline-block;min-width:22px;padding:2px 5px;border-radius:0;border:2px solid #fffbea;background:#000;font:10px 'Press Start 2P',monospace;color:var(--ink);text-align:center}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);z-index:10;padding:20px}
 .card{max-width:760px;width:100%;padding:28px 30px;max-height:calc(100vh - 40px);overflow:auto}
-.card h1{font:800 54px/1 "Saira Condensed",sans-serif;margin:0;letter-spacing:.5px}
+.card h1{font:38px/1.1 "Press Start 2P",monospace;margin:0;text-shadow:4px 4px 0 #000}
 .card h1 span{color:var(--acc)}
-.card h2{font:700 22px/1.1 "Saira Condensed",sans-serif;margin:22px 0 10px;letter-spacing:.3px}
-.card p{margin:10px 0;color:#cfd4da;max-width:62ch}
+.card h2{font:14px/1.2 "Press Start 2P",monospace;margin:22px 0 12px;color:var(--warn)}
+.card p{margin:10px 0;color:#e6e9ec;max-width:62ch}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px 18px;margin-top:6px}
-.keys div{display:flex;gap:10px;align-items:center;font-size:14px;color:#cfd4da}
+.keys div{display:flex;gap:10px;align-items:center;font-size:20px;color:#e6e9ec}
 .keys div span:first-child{flex:none;min-width:86px}
-button.go{margin-top:22px;font:800 22px "Saira Condensed",sans-serif;letter-spacing:1px;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 30px;min-height:48px;cursor:pointer}
+button.go{margin-top:22px;font:14px "Press Start 2P",monospace;background:var(--acc);color:#fff;border:2px solid #fffbea;border-radius:0;padding:14px 22px;min-height:48px;cursor:pointer;box-shadow:4px 4px 0 #000}
+button.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
 button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px}
-.set label{display:flex;justify-content:space-between;font-size:14px;color:#cfd4da;margin-bottom:4px}
+.set label{display:flex;justify-content:space-between;font-size:20px;color:#e6e9ec;margin-bottom:4px}
 .set label output{color:var(--ink);font-weight:600}
 .set input[type=range]{width:100%;accent-color:var(--acc);height:28px}
-.set small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{flex:1;background:transparent;color:#cfd4da;border:0;padding:9px 6px;min-height:40px;font:600 14px Saira,sans-serif;cursor:pointer}
-.seg button.on{background:var(--acc);color:#fff}
+.set small{display:block;color:var(--dim);font-size:17px;line-height:1.1}
+.seg{display:flex;border:2px solid var(--line);border-radius:0;overflow:hidden}
+.seg button{flex:1;background:#000;color:#e6e9ec;border:0;padding:9px 6px;min-height:40px;font:20px VT323,monospace;cursor:pointer}
+.seg button.on{background:var(--warn);color:#000}
 .hidden{display:none!important}
 #pad{color:var(--ok)}
-@media(max-width:760px){#tires{display:none}#right{width:200px}#spd,#gear{font-size:46px}#combo{font-size:36px}#hint{display:none}#tr{width:150px}#map{width:126px;height:105px}#lapT{font-size:24px}}
+@media(max-width:760px){#tires{display:none}#right{width:200px}#spd,#gear{font-size:26px}#combo{font-size:22px}#hint{display:none}#tr{width:150px}#map{width:126px;height:105px}#lapT{font-size:16px}}
 @media(max-width:520px){#left{display:none}}
 </style>
 </head>
@@ -104,7 +105,7 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
       <circle r="52" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
       <g id="swIn"><line x1="0" y1="-57" x2="0" y2="-48" stroke="#9aa3ad" stroke-width="3" stroke-linecap="round"/></g>
       <g id="sw">
-        <circle r="44" fill="none" stroke="#e9e6df" stroke-width="9"/>
+        <circle r="44" fill="none" stroke="#fffbea" stroke-width="9" shape-rendering="crispEdges"/>
         <path d="M-42 6 L-14 10 L-10 30 L10 30 L14 10 L42 6" fill="none" stroke="#e9e6df" stroke-width="8" stroke-linejoin="round"/>
         <circle r="11" fill="#e9e6df"/>
         <rect x="-3" y="-49" width="6" height="11" rx="2" fill="#ff4d2e"/>
@@ -137,7 +138,7 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
 <div id="start" class="overlay">
   <div class="card panel">
     <h1>DRIFT <span>LAB</span></h1>
-    <p>A rear-wheel-drive coupe on an empty lot, driven by a simulation-style model: every tire has its own slip angle, slip ratio and load, the engine drives the rear axle through a real clutch, gearbox and welded differential, and the body shifts weight under throttle, brakes and cornering.</p>
+    <p>A rear-wheel-drive coupe in a retro top-down world, driven by a simulation-style model: every tire has its own slip angle, slip ratio and load, the engine drives the rear axle through a real clutch, gearbox and welded differential, and the body shifts weight under throttle, brakes and cornering.</p>
     <p>Throttle steers the rear. Turn in, lift or pull the handbrake to break traction, then catch the slide. Let go of the steering keys and the front wheels follow the car's travel like a real caster, so countersteer happens naturally; you just add or take away angle with throttle.</p>
     <h2>Controls</h2>
     <div class="keys">
@@ -153,16 +154,16 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
       <div><span><kbd>T</kbd></span> free lot / easy track</div>
       <div><span><kbd>H</kbd> <kbd>Esc</kbd></span> settings</div>
     </div>
-    <p style="font-size:13px;color:var(--dim)">Gamepad works too: left stick steer, RT throttle, LT brake, A handbrake, X clutch, RB / LB shift, Y reset.</p>
+    <p style="font-size:18px;color:var(--dim)">Gamepad works too: left stick steer, RT throttle, LT brake, A handbrake, X clutch, RB / LB shift, Y reset.</p>
     <button class="go" id="goBtn">FREE LOT</button>
-    <button class="go" id="goTrack" style="margin-left:8px;background:#f3f1ec;color:#10151c">EASY TRACK</button>
-    <p style="font-size:13px;color:var(--dim)">Switch any time with <kbd>T</kbd>.</p>
+    <button class="go" id="goTrack" style="margin-left:8px;background:#ffd23f;color:#000">EASY TRACK</button>
+    <p style="font-size:18px;color:var(--dim)">Switch any time with <kbd>T</kbd>. Grass is slippery, buildings and trees are solid.</p>
   </div>
 </div>
 
 <div id="settings" class="overlay hidden">
   <div class="card panel">
-    <h1 style="font-size:40px">Setup</h1>
+    <h1 style="font-size:28px">SETUP</h1>
     <div class="sets" style="margin-top:16px">
       <div class="set"><label for="sAlign">Self-aligning steering <output id="oAlign"></output></label><input type="range" id="sAlign" min="0" max="100" step="5"><small>How strongly the front wheels follow the direction of travel when you are not steering. Real cars do this through caster; 0 means raw keyboard steering.</small></div>
       <div class="set"><label for="sSens">Speed-sensitive steering <output id="oSens"></output></label><input type="range" id="sSens" min="0" max="100" step="5"><small>Reduces how far your input turns the wheels at speed (on top of the self-align angle), so keyboard steering stays smooth on the straights.</small></div>
@@ -174,6 +175,9 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
       <div class="set"><label>Gearbox</label><div class="seg" id="segTrans"><button data-v="auto">Auto</button><button data-v="manual">Manual</button></div><small>Handbrake also opens the clutch: <span class="seg" id="segHb" style="display:inline-flex;vertical-align:middle;margin-top:6px"><button data-v="1">On</button><button data-v="0">Off</button></span></small></div>
       <div class="set"><label>ABS</label><div class="seg" id="segAbs"><button data-v="1">On</button><button data-v="0">Off</button></div><small>Stops the wheels locking under hard braking so you can still steer. The handbrake always locks.</small></div>
       <div class="set"><label>Traction control</label><div class="seg" id="segTc"><button data-v="0">Off</button><button data-v="1">On</button></div><small>Trims throttle when the rear tires spin. Leave it off to drift; turn it on for clean laps.</small></div>
+      <div class="set"><label for="sPix">Pixel size <output id="oPix"></output></label><input type="range" id="sPix" min="1" max="6" step="1"><small>How chunky the retro pixels are. 1 = full resolution.</small></div>
+      <div class="set"><label>Colours</label><div class="seg" id="segPal"><button data-v="retro">Retro palette</button><button data-v="smooth">Smooth</button></div><small>Retro squeezes the picture into a small dithered palette.</small></div>
+      <div class="set"><label>Top-down camera</label><div class="seg" id="segRot"><button data-v="0">North up</button><button data-v="1">Turns with car</button></div></div>
       <div class="set"><label>Units</label><div class="seg" id="segUnit"><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div></div>
       <div class="set"><label>Sound</label><div class="seg" id="segSnd"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
     </div>
@@ -205,7 +209,7 @@ const $ = id => document.getElementById(id);
 
 const dbg = { manual: false, steer: null };
 /* ---------------- settings ---------------- */
-const DEFAULTS = { align: 85, sens: 85, lock: 55, rate: 100, gripR: 100, pow: 100, diff: 'welded', trans: 'auto', hbClutch: '1', tc: '0', abs: '1', unit: 'kmh', snd: '1' };
+const DEFAULTS = { align: 85, sens: 85, lock: 55, rate: 100, gripR: 100, pow: 100, diff: 'welded', trans: 'auto', hbClutch: '1', tc: '0', abs: '1', unit: 'kmh', snd: '1', pixel: 3, palette: 'retro', camRot: '0' };
 let S = { ...DEFAULTS };
 try { Object.assign(S, JSON.parse(localStorage.getItem('driftlab.settings') || '{}')); } catch (e) {}
 let best = 0;
@@ -215,10 +219,10 @@ const save = () => { try { localStorage.setItem('driftlab.settings', JSON.string
 /* ---------------- vehicle model ---------------- */
 const C = {
   m: 1250, Iz: 2000, a: 1.20, b: 1.30, tw: 0.76, h: 0.47, R: 0.31, Iw: 1.1,
-  muF: 1.10, paF: 0.12, paR: 0.15, pk: 0.11, tailF: 0.88, tailR: 0.86, tailX: 0.96, ls: 0.09, Fz0: 3000, rollF: 0.56,
+  muF: 1.25, paF: 0.095, paR: 0.11, pk: 0.10, tailF: 0.92, tailR: 0.90, tailX: 0.97, ls: 0.09, Fz0: 3000, rollF: 0.56,
   Ie: 0.24, idle: 900, limiter: 7600, shiftRpm: 7150,
   gears: [-3.30, 0, 3.25, 2.05, 1.45, 1.12, 0.92, 0.78], fin: 3.90, clutchCap: 700,
-  brakeF: 1150, brakeR: 650, hand: 2800, CdA: 0.70, crr: 0.012, lsdPre: 120, lsdRamp: 0.45,
+  brakeF: 1450, brakeR: 800, hand: 2800, CdA: 0.70, crr: 0.012, lsdPre: 120, lsdRamp: 0.45,
 };
 const TQ = [[0, 100], [1000, 160], [2000, 205], [3000, 240], [4000, 262], [5000, 265], [6000, 250], [7000, 220], [8000, 180]];
 function torqueCurve(rpm) {
@@ -241,7 +245,7 @@ const car = {
   x: 0, y: 0, psi: 0, vx: 0, vy: 0, r: 0,
   w: [0, 0, 0, 0], rot: [0, 0, 0, 0], steer: 0, dL: 0, dR: 0,
   eng: C.idle * RPM, gear: 2, clutch: 1, ax: 0, ay: 0,
-  Fz: [0, 0, 0, 0], s: [0, 0, 0, 0], sv: [0, 0, 0, 0], k: [0, 0, 0, 0], abs: [1, 1, 1, 1], tq: 0, tcCut: 1,
+  Fz: [0, 0, 0, 0], s: [0, 0, 0, 0], sv: [0, 0, 0, 0], k: [0, 0, 0, 0], abs: [1, 1, 1, 1], mu: [1, 1, 1, 1], tq: 0, tcCut: 1,
   shiftT: 0, shiftDir: 0, clRamp: 1, limT: 0, revT: 0,
 };
 function resetCar() {
@@ -291,7 +295,7 @@ function physStep(h) {
     const k = (c.w[i] * C.R - vl) / vden;
     const al = Math.atan2(vt, Math.max(Math.abs(vl), 3));
     const sx = k / C.pk, sy = al / (i < 2 ? C.paF : C.paR), s = Math.hypot(sx, sy);
-    const mu = (i < 2 ? C.muF : muR) * (1 - C.ls * (Fz[i] / C.Fz0 - 1));
+    const mu = (i < 2 ? C.muF : muR) * (1 - C.ls * (Fz[i] / C.Fz0 - 1)) * c.mu[i];
     let fx = 0, fy = 0;
     if (s > 1e-9) {
       // spinning tires keep most of their drive grip; sliding sideways loses more
@@ -350,7 +354,8 @@ function physStep(h) {
 
   // body
   const v = Math.hypot(vx, vy);
-  Fxc -= 0.6 * C.CdA * v * vx + C.crr * mg * Math.tanh(vx * 2);
+  const grass = 4 - c.mu[0] - c.mu[1] - c.mu[2] - c.mu[3]; // >0 when wheels are on grass
+  Fxc -= 0.6 * C.CdA * v * vx + (C.crr + grass * 0.03) * mg * Math.tanh(vx * 2);
   Fyc -= 0.6 * C.CdA * v * vy;
   const k = Math.min(1, h * 9);
   c.ax += (Fxc / C.m - c.ax) * k;
@@ -377,7 +382,7 @@ addEventListener('keydown', e => {
   if (paused) return;
   if (e.code === 'KeyR') setLocation(trackMode);
   if (e.code === 'KeyT') { setLocation(!trackMode); flash(trackMode ? 'EASY TRACK' : 'FREE LOT', '#fff'); }
-  if (e.code === 'KeyV') camMode = (camMode + 1) % 4;
+  if (e.code === 'KeyV') { camMode = (camMode + 1) % 4; flash(['TOP-DOWN', 'CHASE', 'FAR CHASE', 'IN-CAR'][camMode], '#fff'); }
   if (e.code === 'KeyM') { S.trans = S.trans === 'auto' ? 'manual' : 'auto'; save(); syncSettings(); flash(S.trans === 'auto' ? 'AUTO' : 'MANUAL', '#fff'); }
   if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') shift(1);
   if (e.code === 'KeyQ' || e.code === 'ControlLeft' || e.code === 'ControlRight') shift(-1);
@@ -515,102 +520,162 @@ function updateScore(dt, st) {
 }
 
 /* ---------------- rendering ---------------- */
+// Retro pipeline: the scene renders into a small render target, then one full-screen pass
+// upscales it with hard pixels, applies tone mapping and an ordered-dither colour palette.
 const view = $('view');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(1);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.NoToneMapping;
 view.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-const FOG = 0x1d2733;
-scene.fog = new THREE.Fog(FOG, 60, 420);
-{ // sky gradient
-  const cv = document.createElement('canvas'); cv.width = 2; cv.height = 256;
-  const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, '#060a12'); gr.addColorStop(0.55, '#16202c'); gr.addColorStop(1, '#2a3644');
-  g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
-}
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1200);
-scene.add(new THREE.HemisphereLight(0xaac4e0, 0x202018, 0.85));
-const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
+const SKY = 0x9fd3ef;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 400, 1000);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.5, 1500);
+scene.add(new THREE.HemisphereLight(0xe8f4ff, 0x56653d, 1.25));
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 });
-sun.shadow.bias = -0.0005;
+Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 160 });
+sun.shadow.bias = -0.0008;
 scene.add(sun, sun.target);
 
-// ground: 25 m tiles of asphalt with concrete seams; follows the car so the lot never ends
-function asphaltTexture(base = '#2b2e33', seams = true, amp = 34) {
-  const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N;
-  const g = cv.getContext('2d');
-  g.fillStyle = base; g.fillRect(0, 0, N, N);
-  const img = g.getImageData(0, 0, N, N), d = img.data;
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (rnd() - 0.5) * amp + (rnd() < 0.04 ? 30 : 0) - (rnd() < 0.03 ? 22 : 0);
-    d[i] += n; d[i + 1] += n; d[i + 2] += n + 2;
-  }
-  g.putImageData(img, 0, 0);
-  for (let i = 0; i < 26; i++) { // patches and stains
-    g.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '90,90,95'},${0.04 + rnd() * 0.05})`;
-    g.beginPath(); g.ellipse(rnd() * N, rnd() * N, 30 + rnd() * 140, 20 + rnd() * 90, rnd() * 3, 0, 7); g.fill();
-  }
-  if (seams) { g.fillStyle = 'rgba(15,15,17,.85)'; g.fillRect(0, 0, N, 5); g.fillRect(0, 0, 5, N); }
+const rt = new THREE.WebGLRenderTarget(320, 180, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
+const postMat = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false, toneMapped: false,
+  uniforms: { tex: { value: rt.texture }, res: { value: new THREE.Vector2(320, 180) }, levels: { value: 6 }, dither: { value: 1 }, exposure: { value: 1.05 } },
+  vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader: `uniform sampler2D tex;uniform vec2 res;uniform float levels;uniform float dither;uniform float exposure;varying vec2 vUv;
+    float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
+    float b4(vec2 a){return b2(.5*a)*.25+b2(a);}
+    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+    vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+    void main(){vec2 px=floor(vUv*res);vec3 c=texture2D(tex,(px+.5)/res).rgb*exposure;
+      c=srgb(aces(c));float l=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(l),c,1.18),0.,1.);
+      if(dither>.5){c=floor(c*levels+.5+(b4(px)-.5)*.85)/levels;}
+      gl_FragColor=vec4(c,1.);}`,
+});
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+function sizeRT() {
+  const px = Math.max(1, +S.pixel || 1);
+  const w = Math.max(160, Math.round(innerWidth / px)), h = Math.max(90, Math.round(innerHeight / px));
+  rt.setSize(w, h); postMat.uniforms.res.value.set(w, h);
+  postMat.uniforms.dither.value = S.palette === 'retro' ? 1 : 0;
+}
+
+// small pixel-art textures, sampled with hard nearest-neighbour texels
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function pixTex(n, paint, repeat = 1) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const g = cv.getContext('2d'); paint(g, n);
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapNearestFilter;
+  t.repeat.set(repeat, repeat);
   return t;
 }
-const TILE = 25, GROUND = 1500;
-const gTex = asphaltTexture(); gTex.repeat.set(GROUND / TILE, GROUND / TILE);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND, GROUND), new THREE.MeshStandardMaterial({ map: gTex, roughness: 0.93, metalness: 0 }));
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-
-// painted markings: skidpad figure-eight, start box, a long straight
-{
-  const M = 240, PX = 2048, s = PX / M, cv = document.createElement('canvas'); cv.width = cv.height = PX;
-  const g = cv.getContext('2d');
-  const P = (x, y) => [PX / 2 + x * s, PX / 2 - y * s];
-  g.strokeStyle = 'rgba(240,238,230,.85)'; g.lineWidth = 0.18 * s; g.lineCap = 'round';
-  const circ = (x, y, r, dash) => { g.setLineDash(dash ? [1.5 * s, 1.5 * s] : []); g.beginPath(); g.arc(...P(x, y), r * s, 0, 7); g.stroke(); };
-  circ(-30, 55, 22); circ(30, 55, 22); circ(-30, 55, 6, 1); circ(30, 55, 6, 1);
-  g.setLineDash([]);
-  g.strokeStyle = 'rgba(255,200,60,.8)';
-  g.strokeRect(...P(-4, -2), 8 * s, 12 * s);
-  g.fillStyle = 'rgba(240,238,230,.8)';
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) g.fillRect(...P(-4 + i, 12 - j), s, s);
-  g.strokeStyle = 'rgba(240,238,230,.7)';
-  g.beginPath(); g.moveTo(...P(-110, -45)); g.lineTo(...P(110, -45)); g.moveTo(...P(-110, -35)); g.lineTo(...P(110, -35)); g.stroke();
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(M, M), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -1 }));
-  m.rotation.x = -Math.PI / 2; m.position.y = 0.004; m.receiveShadow = true; scene.add(m);
+const noisePaint = (base, spread, specks) => (g, n) => {
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const k = (rnd() - 0.5) * spread;
+    g.fillStyle = `rgb(${base[0] + k},${base[1] + k * 1.1},${base[2] + k * 0.8})`; g.fillRect(x, y, 1, 1);
+  }
+  for (const [col, cnt] of specks) { g.fillStyle = col; for (let i = 0; i < cnt; i++) g.fillRect(rnd() * n | 0, rnd() * n | 0, 1, 1); }
+};
+function asphaltTexture(base = '#2b2e33', seams = false) { // kept name: also used for the track surface
+  const rgb = [parseInt(base.slice(1, 3), 16), parseInt(base.slice(3, 5), 16), parseInt(base.slice(5, 7), 16)];
+  return pixTex(32, (g, n) => { noisePaint(rgb, 8, [['#4c4f55', 6], ['#2a2b2f', 5]])(g, n); if (seams) { g.fillStyle = '#1b1c1f'; g.fillRect(0, 0, n, 1); g.fillRect(0, 0, 1, n); } });
 }
 const P3 = (x, y, h = 0) => new THREE.Vector3(x, h, -y); // physics (x, y) to three
 
-// floodlight masts far out, for a sense of place and speed
+// world layout (physics metres): asphalt lot, a road south to the track, grass everywhere else
+const LOT = { x0: -125, x1: 125, y0: -72, y1: 105 };
+const ROAD = { x0: -6, x1: 6, y0: -236, y1: -70 };
+const GTILE = 16, GROUND = 2400;
+const grassTex = pixTex(32, noisePaint([84, 136, 60], 12, [['#7fae58', 22], ['#4a7a36', 26], ['#d9d48e', 2]]), GROUND / GTILE);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND, GROUND), new THREE.MeshLambertMaterial({ map: grassTex }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+function flatRect(r, tex, h, tile) {
+  const w = r.x1 - r.x0, d = r.y1 - r.y0, t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / tile, d / tile);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -1 }));
+  m.rotation.x = -Math.PI / 2; m.position.copy(P3((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, h)); m.receiveShadow = true; scene.add(m); return m;
+}
+const lotTex = asphaltTexture('#3a3d42', true);
+flatRect(LOT, lotTex, 0.002, 12);
+flatRect(ROAD, asphaltTexture('#34373c'), 0.002, 8);
+flatRect({ x0: LOT.x0 - 2, x1: LOT.x1 + 2, y0: LOT.y1, y1: LOT.y1 + 2 }, pixTex(8, noisePaint([170, 170, 165], 20, [])), 0.003, 2); // kerbstone edges
+flatRect({ x0: LOT.x0 - 2, x1: LOT.x1 + 2, y0: LOT.y0 - 2, y1: LOT.y0 }, pixTex(8, noisePaint([170, 170, 165], 20, [])), 0.003, 2);
+// dashed centre line down the road
+for (let y = ROAD.y0 + 4; y < ROAD.y1; y += 8) flatRect({ x0: -0.15, x1: 0.15, y0: y, y1: y + 4 }, pixTex(4, g => { g.fillStyle = '#f1e9c8'; g.fillRect(0, 0, 4, 4); }), 0.006, 1);
+
+// painted markings: skidpad figure-eight, start box, slalom lane
 {
-  const pole = new THREE.CylinderGeometry(0.18, 0.25, 16, 8), head = new THREE.BoxGeometry(2.4, 0.5, 0.8);
-  const pm = new THREE.MeshStandardMaterial({ color: 0x59606a, roughness: 0.6 }), hm = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d0, emissiveIntensity: 2.5 });
-  for (let i = 0; i < 14; i++) {
-    const a = i / 14 * Math.PI * 2, r = 170 + (i % 3) * 25;
-    const p = new THREE.Mesh(pole, pm); p.position.copy(P3(Math.cos(a) * r, Math.sin(a) * r, 8)); scene.add(p);
-    const hd = new THREE.Mesh(head, hm); hd.position.copy(P3(Math.cos(a) * r, Math.sin(a) * r, 16.2)); hd.lookAt(0, 0, 0); scene.add(hd);
-  }
+  const M = 240, PX = 1024, s = PX / M, cv = document.createElement('canvas'); cv.width = cv.height = PX;
+  const g = cv.getContext('2d');
+  const P = (x, y) => [PX / 2 + x * s, PX / 2 - y * s];
+  g.strokeStyle = '#efece0'; g.lineWidth = 0.3 * s;
+  const circ = (x, y, r, dash) => { g.setLineDash(dash ? [1.5 * s, 1.5 * s] : []); g.beginPath(); g.arc(...P(x, y), r * s, 0, 7); g.stroke(); };
+  circ(-30, 55, 22); circ(30, 55, 22); circ(-30, 55, 6, 1); circ(30, 55, 6, 1);
+  g.setLineDash([]);
+  g.strokeStyle = '#ffd23f'; g.strokeRect(...P(-4, -2), 8 * s, 12 * s);
+  g.fillStyle = '#efece0';
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) g.fillRect(...P(-4 + i, 12 - j), s, s);
+  g.strokeStyle = '#efece0';
+  g.beginPath(); g.moveTo(...P(-110, -45)); g.lineTo(...P(110, -45)); g.moveTo(...P(-110, -35)); g.lineTo(...P(110, -35)); g.stroke();
+  // parking bays along the north edge
+  for (let x = -110; x <= 110; x += 5) { g.beginPath(); g.moveTo(...P(x, 104)); g.lineTo(...P(x, 96)); g.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(M, M), new THREE.MeshLambertMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.004; m.receiveShadow = true; scene.add(m);
 }
 
+// buildings with pixel rooftops (solid), around the lot
+const blocks = []; // collision AABBs {x0,x1,y0,y1}
+{
+  const roofCols = [[120, 124, 132], [150, 120, 96], [168, 82, 70], [96, 128, 132], [176, 168, 150], [110, 112, 100]];
+  const wallCols = ['#b7a58c', '#9a9fa8', '#c48a6a', '#8fa3a0', '#d2c7ad'];
+  const wallTex = wallCols.map(col => pixTex(16, (g, n) => {
+    g.fillStyle = col; g.fillRect(0, 0, n, n);
+    g.fillStyle = '#2c3a4a'; for (let y = 3; y < n; y += 6) for (let x = 2; x < n; x += 5) g.fillRect(x, y, 3, 3);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, n - 1, n, 1);
+  }));
+  const roofTex = (rgb, w, d) => pixTex(64, (g, n) => {
+    noisePaint(rgb, 14, [])(g, n);
+    g.fillStyle = `rgb(${rgb[0] * 0.7},${rgb[1] * 0.7},${rgb[2] * 0.7})`; g.fillRect(0, 0, n, 3); g.fillRect(0, n - 3, n, 3); g.fillRect(0, 0, 3, n); g.fillRect(n - 3, 0, 3, n);
+    for (let i = 0; i < 3 + rnd() * 5; i++) { // vents, AC units, skylights
+      const x = 6 + rnd() * (n - 18), y = 6 + rnd() * (n - 18), sz = 4 + rnd() * 7;
+      g.fillStyle = rnd() < 0.3 ? '#7fb6d6' : '#d8d8d2'; g.fillRect(x | 0, y | 0, sz | 0, sz | 0);
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect((x + sz) | 0, (y + 1) | 0, 1, sz | 0);
+    }
+  });
+  const add = (x0, y0, w, d, hgt) => {
+    const wt = wallTex[(rnd() * wallTex.length) | 0].clone(); wt.needsUpdate = true; wt.repeat.set(Math.max(1, Math.round(w / 6)), Math.max(1, Math.round(hgt / 6)));
+    const wt2 = wt.clone(); wt2.needsUpdate = true; wt2.repeat.set(Math.max(1, Math.round(d / 6)), Math.max(1, Math.round(hgt / 6)));
+    const side = new THREE.MeshLambertMaterial({ map: wt }), side2 = new THREE.MeshLambertMaterial({ map: wt2 });
+    const roof = new THREE.MeshLambertMaterial({ map: roofTex(roofCols[(rnd() * roofCols.length) | 0], w, d) });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, d), [side2, side2, roof, roof, side, side]);
+    m.position.copy(P3(x0 + w / 2, y0 + d / 2, hgt / 2)); m.castShadow = m.receiveShadow = true; scene.add(m);
+    blocks.push({ x0, x1: x0 + w, y0, y1: y0 + d });
+  };
+  for (let x = -150; x < 150;) { const w = 18 + rnd() * 22; if (x + w > 150) break; add(x, 116 + rnd() * 6, w, 16 + rnd() * 14, 6 + rnd() * 14); x += w + 6 + rnd() * 8; }
+  for (const side of [-1, 1]) for (let y = -60; y < 100;) {
+    const d = 16 + rnd() * 18; if (y + d > 104) break;
+    const w = 14 + rnd() * 12; add(side < 0 ? -140 - w : 140, y, w, d, 5 + rnd() * 12); y += d + 7 + rnd() * 10;
+  }
+}
 // car model (forward = +x, left = -z in three)
 const wheelMeshes = [];
 let brakeLightMat;
 function buildCar() {
   const root = new THREE.Group(), body = new THREE.Group();
   root.add(body);
-  const paint = new THREE.MeshStandardMaterial({ color: 0xd8382a, roughness: 0.32, metalness: 0.35 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.7 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x0d141c, roughness: 0.08, metalness: 0.6 });
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.25, metalness: 0.9 });
+  const paint = new THREE.MeshLambertMaterial({ color: 0xe0362a });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x1c1d20 });
+  const glass = new THREE.MeshLambertMaterial({ color: 0x1e3346 });
+  const stripeM = new THREE.MeshLambertMaterial({ color: 0xf4f1e6 });
+  const chrome = new THREE.MeshLambertMaterial({ color: 0xc9cdd2 });
   const add = (geo, mat, x, y, z, parent = body) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   const taper = (w, h, d, tx, tz, shift) => {
     const g = new THREE.BoxGeometry(w, h, d), p = g.attributes.position;
@@ -621,6 +686,9 @@ function buildCar() {
   add(taper(1.25, 0.12, 1.66, 0.9, 0.95, -0.05), paint, 1.35, 0.86, 0);  // hood bulge
   add(taper(2.15, 0.5, 1.56, 0.62, 0.8, -0.12), glass, -0.42, 1.06, 0);   // greenhouse
   add(new THREE.BoxGeometry(1.2, 0.05, 1.22), paint, -0.55, 1.33, 0);    // roof
+  for (const z of [0.22, -0.22]) { // twin racing stripes over hood, roof and boot
+    add(new THREE.BoxGeometry(1.3, 0.02, 0.16), stripeM, 1.4, 0.93, z); add(new THREE.BoxGeometry(1.22, 0.02, 0.16), stripeM, -0.55, 1.365, z); add(new THREE.BoxGeometry(0.75, 0.02, 0.16), stripeM, -1.75, 0.82, z);
+  }
   add(new THREE.BoxGeometry(0.25, 0.14, 1.8), dark, 2.12, 0.36, 0);      // front lip
   add(new THREE.BoxGeometry(0.22, 0.18, 1.78), dark, -2.18, 0.4, 0);     // rear bumper
   add(new THREE.BoxGeometry(3.1, 0.12, 0.06), dark, -0.05, 0.36, 0.9);   // side skirts
@@ -636,7 +704,7 @@ function buildCar() {
   const tireG = new THREE.CylinderGeometry(C.R, C.R, 0.235, 28); tireG.rotateX(Math.PI / 2);
   const rimG = new THREE.CylinderGeometry(0.205, 0.205, 0.245, 18); rimG.rotateX(Math.PI / 2);
   const spokeG = new THREE.BoxGeometry(0.38, 0.05, 0.25);
-  const tireM = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.9 });
+  const tireM = new THREE.MeshLambertMaterial({ color: 0x18191b });
   for (let i = 0; i < 4; i++) {
     const [px, py] = WP[i];
     const pivot = new THREE.Group(); pivot.position.set(px, C.R, -py * 1.02);
@@ -665,7 +733,7 @@ smokeGeo.setAttribute('size', new THREE.BufferAttribute(sSize, 1));
 smokeGeo.setAttribute('alpha', new THREE.BufferAttribute(sAlpha, 1));
 const smokeMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false,
-  uniforms: { scale: { value: innerHeight / 2 }, fogColor: { value: new THREE.Color(FOG) } },
+  uniforms: { scale: { value: 100 }, fogColor: { value: new THREE.Color(SKY) } },
   vertexShader: `attribute float size;attribute float alpha;varying float vA;varying float vD;uniform float scale;
     void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vA=alpha;vD=-mv.z;gl_PointSize=size*scale/max(0.5,-mv.z);gl_Position=projectionMatrix*mv;}`,
   fragmentShader: `varying float vA;varying float vD;uniform vec3 fogColor;
@@ -815,14 +883,16 @@ const trk = (() => {
     g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); return m;
   };
-  const rt = asphaltTexture('#1d1f23', false, 20); rt.wrapS = rt.wrapT = THREE.RepeatWrapping;
+  const trackTex = asphaltTexture('#36393e');
   const off = { polygonOffset: true, polygonOffsetFactor: -1 };
-  ribbon(-TW, TW, 0.006, new THREE.MeshStandardMaterial({ map: rt, roughness: 0.85, ...off }));
-  const white = new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -3 });
+  ribbon(-TW, TW, 0.006, new THREE.MeshLambertMaterial({ map: trackTex, ...off }));
+  const white = new THREE.MeshLambertMaterial({ color: 0xeeeeea, polygonOffset: true, polygonOffsetFactor: -3 });
   ribbon(TW - 0.5, TW - 0.25, 0.01, white); ribbon(-TW + 0.25, -TW + 0.5, 0.01, white);
   // red/white kerbs on the corners, on whichever side is the inside of the bend
-  const kerbMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -3 });
-  const stripe = k => (Math.floor(k / 2) % 2 ? [0.85, 0.08, 0.06] : [0.92, 0.92, 0.9]);
+  const kerbTex = pixTex(2, g => { g.fillStyle = '#d8241c'; g.fillRect(0, 0, 2, 1); g.fillStyle = '#f2f0e8'; g.fillRect(0, 1, 2, 1); });
+  kerbTex.repeat.set(1, 3.5); // 2 m blocks along the kerb
+  const kerbMat = new THREE.MeshLambertMaterial({ map: kerbTex, polygonOffset: true, polygonOffsetFactor: -3 });
+  const stripe = null;
   ribbon(TW, TW + 1.3, 0.03, kerbMat, k => kv[k] > 0.012, stripe);    // left side = inside of a left-hander
   ribbon(-TW - 1.3, -TW, 0.03, kerbMat, k => kv[k] < -0.012, stripe); // right side = inside of a right-hander
   // start / finish chequers across the track at sample 0
@@ -841,13 +911,6 @@ const trk = (() => {
   bar.position.copy(P3(px[0], py[0], 5)); bar.rotation.y = Math.atan2(ty[0], tx[0]); bar.castShadow = true; scene.add(bar);
   // cones on the outside of the bends, and floodlights around the circuit
   for (let i = 0; i < N; i += 6) if (Math.abs(kv[i]) > 0.016) { const sg = -Math.sign(kv[i]); placeCone(px[i] - ty[i] * (TW + 3) * sg, py[i] + tx[i] * (TW + 3) * sg); }
-  const pole = new THREE.CylinderGeometry(0.18, 0.25, 14, 8), pm = new THREE.MeshStandardMaterial({ color: 0x59606a, roughness: 0.6 });
-  const hm = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d0, emissiveIntensity: 2.5 }), head = new THREE.BoxGeometry(2, 0.4, 0.7);
-  for (let i = 0; i < N; i += Math.round(N / 12)) {
-    const sg = kv[i] >= 0 ? -1 : 1, x = px[i] - ty[i] * (TW + 14) * sg, y = py[i] + tx[i] * (TW + 14) * sg;
-    const p = new THREE.Mesh(pole, pm); p.position.copy(P3(x, y, 7)); scene.add(p);
-    const hd = new THREE.Mesh(head, hm); hd.position.copy(P3(x, y, 14.2)); hd.lookAt(P3(px[i], py[i], 0)); scene.add(hd);
-  }
 }
 // lap timing
 const lap = { idx: -1, prev: -1, start: 0, armed: false, half: false, valid: true, last: 0, best: 0, n: 0, off: 0, near: false };
@@ -894,6 +957,107 @@ function setLocation(onTrack) {
   resetCones(); for (let i = 0; i < 4; i++) lastMark[i] = null; firstFrame = true;
 }
 
+/* ---------------- surfaces, trees, collisions ---------------- */
+// 1 m grid over the track area: 1 = tarmac or kerb, 0 = grass
+const SG = { x0: -150, y0: -360, w: 330, h: 170 };
+const surfGrid = new Uint8Array(SG.w * SG.h);
+for (let gy = 0; gy < SG.h; gy++) for (let gx = 0; gx < SG.w; gx++) {
+  const x = SG.x0 + gx + 0.5, y = SG.y0 + gy + 0.5;
+  let bd = Infinity;
+  for (let i = 0; i < trk.N; i++) { const d = (trk.px[i] - x) ** 2 + (trk.py[i] - y) ** 2; if (d < bd) bd = d; }
+  surfGrid[gy * SG.w + gx] = bd < (TW + 1.6) ** 2 ? 1 : 0;
+}
+const inR = (r, x, y) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
+function tarmacAt(x, y) {
+  if (inR(LOT, x, y) || inR(ROAD, x, y)) return true;
+  const gx = Math.floor(x - SG.x0), gy = Math.floor(y - SG.y0);
+  return gx >= 0 && gy >= 0 && gx < SG.w && gy < SG.h && surfGrid[gy * SG.w + gx] === 1;
+}
+function updateSurface() {
+  const cs = Math.cos(car.psi), sn = Math.sin(car.psi);
+  for (let i = 0; i < 4; i++) {
+    const [px, py] = WP[i];
+    car.mu[i] = tarmacAt(car.x + px * cs - py * sn, car.y + px * sn + py * cs) ? 1 : 0.55;
+  }
+}
+// trees on the grass (solid circles)
+const trees = [];
+{
+  const ok = (x, y) => {
+    if (tarmacAt(x, y) || inR({ x0: LOT.x0 - 6, x1: LOT.x1 + 6, y0: LOT.y0 - 6, y1: LOT.y1 + 6 }, x, y) || inR({ x0: ROAD.x0 - 5, x1: ROAD.x1 + 5, y0: ROAD.y0, y1: ROAD.y1 }, x, y)) return false;
+    for (const b of blocks) if (x > b.x0 - 4 && x < b.x1 + 4 && y > b.y0 - 4 && y < b.y1 + 4) return false;
+    const gx = Math.floor(x - SG.x0), gy = Math.floor(y - SG.y0);
+    if (gx >= 0 && gy >= 0 && gx < SG.w && gy < SG.h) { // keep a run-off margin around the track
+      for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const k = (gy + dy) * SG.w + gx + dx; if (surfGrid[k]) return false; }
+    }
+    for (const t of trees) if ((t.x - x) ** 2 + (t.y - y) ** 2 < 30) return false;
+    return true;
+  };
+  for (let i = 0; i < 2600 && trees.length < 420; i++) {
+    const x = -340 + rnd() * 680, y = -420 + rnd() * 620;
+    if (ok(x, y)) trees.push({ x, y, r: 1.1 + rnd() * 0.5, s: 0.8 + rnd() * 0.6 });
+  }
+  const canopyG = new THREE.IcosahedronGeometry(2.2, 0), trunkG = new THREE.CylinderGeometry(0.25, 0.35, 2.2, 6);
+  const canopy = new THREE.InstancedMesh(canopyG, new THREE.MeshLambertMaterial({ flatShading: true }), trees.length);
+  const trunk = new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: 0x6b4a2e }), trees.length);
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  const greens = [0x3f7d34, 0x4f9440, 0x2f6a2c, 0x5c9a3a];
+  trees.forEach((t, i) => {
+    M.compose(P3(t.x, t.y, 1.1), q, new THREE.Vector3(1, 1, 1)); trunk.setMatrixAt(i, M);
+    q.setFromEuler(new THREE.Euler(rnd(), rnd() * 6, rnd())); M.compose(P3(t.x, t.y, 2.4 + t.s * 1.4), q, new THREE.Vector3(t.s, t.s * 0.9, t.s)); canopy.setMatrixAt(i, M);
+    canopy.setColorAt(i, col.setHex(greens[i % greens.length])); q.identity();
+  });
+  canopy.castShadow = trunk.castShadow = true; canopy.receiveShadow = true;
+  scene.add(canopy, trunk);
+}
+// car vs. buildings and trees: push out and apply an impulse at the contact point
+const HX = 2.2, HY = 0.9;
+let crashT = 0;
+function contact(px, py, nx, ny, depth) {
+  const c = car;
+  c.x += nx * depth; c.y += ny * depth;
+  const rx = px - c.x, ry = py - c.y;
+  const vpx = c.vx - c.r * ry, vpy = c.vy + c.r * rx, vn = vpx * nx + vpy * ny;
+  if (vn >= 0) return;
+  const rn = rx * ny - ry * nx, j = -(1 + 0.25) * vn / (1 / C.m + rn * rn / C.Iz);
+  const tx = -ny, ty = nx, vt = vpx * tx + vpy * ty, rt2 = rx * ty - ry * tx;
+  const jt = clamp(-vt / (1 / C.m + rt2 * rt2 / C.Iz), -0.4 * j, 0.4 * j);
+  c.vx += (j * nx + jt * tx) / C.m; c.vy += (j * ny + jt * ty) / C.m;
+  c.r += (rn * j + rt2 * jt) / C.Iz;
+  if (-vn > 4 && crashT <= 0) { crashT = 0.6; if (combo > 0) { combo = 0; driftT = 0; mult = 1; flash('CRASH!', '#ff4d2e'); } bump(Math.min(1, -vn / 20)); }
+}
+function collide() {
+  const c = car, cs = Math.cos(c.psi), sn = Math.sin(c.psi);
+  const corners = [[HX, HY], [HX, -HY], [-HX, HY], [-HX, -HY]].map(([lx, ly]) => [c.x + lx * cs - ly * sn, c.y + lx * sn + ly * cs]);
+  for (const b of blocks) {
+    if (c.x < b.x0 - 6 || c.x > b.x1 + 6 || c.y < b.y0 - 6 || c.y > b.y1 + 6) continue;
+    for (const [x, y] of corners) if (inR(b, x, y)) {
+      const dl = x - b.x0, dr = b.x1 - x, db = y - b.y0, dt = b.y1 - y, m = Math.min(dl, dr, db, dt);
+      if (m === dl) contact(x, y, -1, 0, dl); else if (m === dr) contact(x, y, 1, 0, dr); else if (m === db) contact(x, y, 0, -1, db); else contact(x, y, 0, 1, dt);
+    }
+    for (const [x, y] of [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]]) { // building corner poking into the car
+      const dx = x - c.x, dy = y - c.y, lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
+      if (Math.abs(lx) < HX && Math.abs(ly) < HY) {
+        const px = HX - Math.abs(lx), py = HY - Math.abs(ly);
+        if (px < py) { const s2 = -Math.sign(lx); contact(x, y, s2 * cs, s2 * sn, px); } else { const s2 = -Math.sign(ly); contact(x, y, -s2 * sn, s2 * cs, py); }
+      }
+    }
+  }
+  for (const t of trees) {
+    const dx = t.x - c.x, dy = t.y - c.y;
+    if (dx * dx + dy * dy > 16) continue;
+    const lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
+    const qx = clamp(lx, -HX, HX), qy = clamp(ly, -HY, HY), ex = lx - qx, ey = ly - qy, d = Math.hypot(ex, ey);
+    if (d < t.r) {
+      let nlx, nly, depth;
+      if (d > 1e-4) { nlx = -ex / d; nly = -ey / d; depth = t.r - d; }
+      else { const px = HX - Math.abs(lx), py = HY - Math.abs(ly); if (px < py) { nlx = -Math.sign(lx); nly = 0; depth = px + t.r; } else { nlx = 0; nly = -Math.sign(ly); depth = py + t.r; } }
+      const wx = c.x + qx * cs - qy * sn, wy = c.y + qx * sn + qy * cs;
+      contact(wx, wy, nlx * cs - nly * sn, nlx * sn + nly * cs, depth);
+    }
+  }
+}
+
 /* ---------------- audio ---------------- */
 let A = null;
 function initAudio() {
@@ -935,6 +1099,14 @@ function updateAudio(slip, speed) {
   A.master.gain.setTargetAtTime(S.snd === '1' && !paused ? 0.5 : 0, t, 0.05);
 }
 
+function bump(k) {
+  if (!A || S.snd !== '1') return;
+  const ctx = A.ctx, t = ctx.currentTime, n = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  n.buffer = b; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; const g = ctx.createGain(); g.gain.value = 0.9 * k;
+  n.connect(f); f.connect(g); g.connect(A.master); n.start(t);
+}
+
 /* ---------------- HUD ---------------- */
 const tach = $('tach');
 const TA0 = -200 * DEG, TA1 = 20 * DEG, TMAX = 8000;
@@ -944,7 +1116,7 @@ const arcPt = (rpm, r) => { const a = TA0 + (TA1 - TA0) * rpm / TMAX; return [11
   for (let r = 0; r <= TMAX; r += 250) {
     const big = r % 1000 === 0, [x0, y0] = arcPt(r, big ? 72 : 77), [x1, y1] = arcPt(r, 84);
     s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${r >= 7000 ? '#ff4d2e' : 'rgba(255,255,255,.45)'}" stroke-width="${big ? 2.2 : 1}"/>`;
-    if (big) { const [tx, ty] = arcPt(r, 62); s += `<text x="${tx}" y="${ty + 4}" fill="#9aa3ad" font-size="11" text-anchor="middle" font-family="Saira Condensed">${r / 1000}</text>`; }
+    if (big) { const [tx, ty] = arcPt(r, 62); s += `<text x="${tx}" y="${ty + 4}" fill="#b8c0c8" font-size="8" text-anchor="middle" font-family="Press Start 2P">${r / 1000}</text>`; }
   }
   s += '<path id="tachArc" fill="none" stroke="#ff4d2e" stroke-width="6" stroke-linecap="round"/>';
   tach.innerHTML = s;
@@ -1007,11 +1179,13 @@ function drawMap() {
   const sc = lap.near ? Math.min(W / 300, Hh / 140) * 0.92 : W / 260;
   const cx = lap.near ? 15 : car.x, cy = lap.near ? -275 : car.y;
   const X = x => W / 2 + (x - cx) * sc, Y = y => Hh / 2 - (y - cy) * sc;
+  mg.imageSmoothingEnabled = false;
+  const rect = (r, col) => { mg.fillStyle = col; mg.fillRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * sc, (r.y1 - r.y0) * sc); };
+  rect(LOT, '#55585e'); rect(ROAD, '#55585e');
+  for (const b of blocks) rect(b, '#b9a98e');
   mg.lineJoin = 'round'; mg.lineCap = 'round';
-  mg.strokeStyle = 'rgba(255,255,255,.22)'; mg.lineWidth = 2 * TW * sc;
+  mg.strokeStyle = '#55585e'; mg.lineWidth = 2 * TW * sc;
   mg.beginPath(); for (let i = 0; i <= trk.N; i++) { const k = i % trk.N; i ? mg.lineTo(X(trk.px[k]), Y(trk.py[k])) : mg.moveTo(X(trk.px[k]), Y(trk.py[k])); } mg.stroke();
-  mg.strokeStyle = 'rgba(255,255,255,.55)'; mg.lineWidth = 1.5;
-  mg.stroke();
   mg.strokeStyle = 'rgba(255,255,255,.3)'; mg.lineWidth = 1.5;
   for (const x of [-30, 30]) { mg.beginPath(); mg.arc(X(x), Y(55), 22 * sc, 0, 7); mg.stroke(); }
   mg.fillStyle = '#ff4d2e'; mg.fillRect(X(trk.px[0]) - 3, Y(trk.py[0]) - 3, 6, 6);
@@ -1021,14 +1195,14 @@ function drawMap() {
 }
 
 /* ---------------- settings UI ---------------- */
-const sliders = [['sAlign', 'align', v => v + '%'], ['sSens', 'sens', v => v + '%'], ['sLock', 'lock', v => v + '°'], ['sRate', 'rate', v => v + '%'], ['sGripR', 'gripR', v => v + '%'], ['sPow', 'pow', v => v + '%']];
-const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segTc', 'tc'], ['segAbs', 'abs'], ['segUnit', 'unit'], ['segSnd', 'snd']];
+const sliders = [['sAlign', 'align', v => v + '%'], ['sSens', 'sens', v => v + '%'], ['sLock', 'lock', v => v + '°'], ['sRate', 'rate', v => v + '%'], ['sGripR', 'gripR', v => v + '%'], ['sPow', 'pow', v => v + '%'], ['sPix', 'pixel', v => v === 1 ? 'off' : v + '×']];
+const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segTc', 'tc'], ['segAbs', 'abs'], ['segPal', 'palette'], ['segRot', 'camRot'], ['segUnit', 'unit'], ['segSnd', 'snd']];
 function syncSettings() {
   for (const [id, key, f] of sliders) { $(id).value = S[key]; $('o' + id.slice(1)).textContent = f(+S[key]); }
   for (const [id, key] of segs) for (const b of $(id).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === String(S[key]));
 }
-for (const [id, key, f] of sliders) $(id).addEventListener('input', e => { S[key] = +e.target.value; $('o' + id.slice(1)).textContent = f(S[key]); save(); });
-for (const [id, key] of segs) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; save(); syncSettings(); });
+for (const [id, key, f] of sliders) $(id).addEventListener('input', e => { S[key] = +e.target.value; $('o' + id.slice(1)).textContent = f(S[key]); save(); sizeRT(); });
+for (const [id, key] of segs) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; save(); syncSettings(); sizeRT(); });
 syncSettings();
 function toggleSettings() {
   paused = !paused;
@@ -1046,7 +1220,8 @@ addEventListener('keydown', e => { if (!started && (e.code === 'Enter' || e.code
 resetCar();
 const H = 1 / 2400;
 
-let acc = 0, last = performance.now(), camYaw = car.psi, fovNow = 62;
+let acc = 0, last = performance.now(), camYaw = car.psi, fovNow = 62, camH = 40, camUpYaw = car.psi, camWas0 = true;
+sizeRT();
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV = new THREE.Vector3();
 let st = { sIn: 0, aligned: 0, speed: 0, vx: 0, vy: 0 }, ang = 0, firstFrame = true;
 
@@ -1058,7 +1233,10 @@ function frame(now) {
   if (live) {
     st = updateControls(dt);
     acc += dt;
-    while (acc >= H) { physStep(H); acc -= H; }
+    updateSurface();
+    let n = 0;
+    while (acc >= H) { physStep(H); acc -= H; if (++n % 8 === 0) collide(); }
+    collide(); crashT -= dt;
     ang = updateScore(dt, st);
     simTime += dt; updateLap();
   } else if (!started) { // idle showcase: car sits with engine idling
@@ -1102,49 +1280,63 @@ function frame(now) {
   updateCones(live ? dt : 0);
   if (skidDirty) { skidGeo.attributes.position.needsUpdate = skidGeo.attributes.color.needsUpdate = true; skidGeo.setDrawRange(0, Math.min(skidN, SKID) * 6); skidDirty = false; }
 
-  // ground follows car in whole tiles so the seams stay put
-  ground.position.set(Math.round(c.x / TILE) * TILE, 0, Math.round(-c.y / TILE) * TILE);
-  sun.position.copy(P3(c.x - 18, c.y - 10, 30)); sun.target.position.copy(P3(c.x, c.y));
+  // grass plane follows the car in whole tiles so the texture stays put
+  ground.position.set(Math.round(c.x / GTILE) * GTILE, 0, Math.round(-c.y / GTILE) * GTILE);
+  sun.position.copy(P3(c.x - 30, c.y - 22, 70)); sun.target.position.copy(P3(c.x, c.y));
 
-  // camera: chase cam looks partly along the velocity, so drifts are seen side-on
-  const beta = st.speed > 3 && st.vx > 0 ? Math.atan2(st.vy, st.vx) : 0;
-  const targetYaw = c.psi + beta * 0.55;
-  if (firstFrame) { camYaw = targetYaw; }
-  camYaw += wrapA(targetYaw - camYaw) * Math.min(1, dt * 3.2);
   const carP = P3(c.x, c.y);
-  let dist = 6.4, hgt = 2.0, lookH = 0.9;
-  if (camMode === 1) { dist = 10; hgt = 3.8; lookH = 0.6; }
   const fwd3 = new THREE.Vector3(Math.cos(c.psi), 0, -Math.sin(c.psi));
-  if (camMode === 2) { // in-car
-    const l = new THREE.Vector3(-0.35, 1.15, 0.36).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.psi);
-    camPos.copy(carP).add(l); camLook.copy(camPos).addScaledVector(fwd3, 10); camLook.y -= 0.6;
-    camera.position.copy(camPos);
-  } else if (camMode === 3) { // high TV angle
-    camPos.copy(carP).add(new THREE.Vector3(14, 22, 14));
-    camLook.copy(carP);
-    camera.position.lerp(camPos, firstFrame ? 1 : Math.min(1, dt * 3));
+  if (camMode === 0) { // classic top-down: high overhead camera that zooms out with speed and leads the car
+    const lead = Math.min(14, st.speed * 0.45);
+    const sp = Math.hypot(c.vx, c.vy), lx = sp > 1 ? c.vx / sp : 0, ly = sp > 1 ? c.vy / sp : 0;
+    camLook.lerp(P3(c.x + lx * lead, c.y + ly * lead), firstFrame || !camWas0 ? 1 : Math.min(1, dt * 4));
+    camLook.y = 0;
+    const hT = 36 + Math.min(40, st.speed * 0.9);
+    camH += (hT - camH) * Math.min(1, dt * 1.5);
+    if (S.camRot === '1') { camUpYaw += wrapA(c.psi - camUpYaw) * Math.min(1, dt * 3); camera.up.set(Math.cos(camUpYaw), 0, -Math.sin(camUpYaw)); }
+    else camera.up.set(0, 0, -1);
+    camera.position.set(camLook.x, camH, camLook.z + 0.01);
+    camera.lookAt(camLook.x, 0, camLook.z);
+    camera.fov = 40;
   } else {
-    camPos.set(carP.x - Math.cos(camYaw) * dist, hgt, carP.z + Math.sin(camYaw) * dist);
-    camLook.copy(carP).addScaledVector(fwd3, 1.2); camLook.y = lookH;
-    camera.position.lerp(camPos, firstFrame ? 1 : Math.min(1, dt * 9));
+    camera.up.set(0, 1, 0);
+    const beta = st.speed > 3 && st.vx > 0 ? Math.atan2(st.vy, st.vx) : 0;
+    const targetYaw = c.psi + beta * 0.55;
+    if (firstFrame || camWas0) camYaw = targetYaw;
+    camYaw += wrapA(targetYaw - camYaw) * Math.min(1, dt * 3.2);
+    let dist = 6.4, hgt = 2.0, lookH = 0.9;
+    if (camMode === 2) { dist = 11; hgt = 4.5; lookH = 0.6; }
+    if (camMode === 3) { // in-car
+      const l = new THREE.Vector3(-0.35, 1.15, 0.36).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.psi);
+      camPos.copy(carP).add(l); camLook.copy(camPos).addScaledVector(fwd3, 10); camLook.y -= 0.6;
+      camera.position.copy(camPos);
+    } else {
+      camPos.set(carP.x - Math.cos(camYaw) * dist, hgt, carP.z + Math.sin(camYaw) * dist);
+      camLook.copy(carP).addScaledVector(fwd3, 1.2); camLook.y = lookH;
+      camera.position.lerp(camPos, firstFrame || camWas0 ? 1 : Math.min(1, dt * 9));
+    }
+    camera.lookAt(camLook);
+    const fovT = (camMode === 3 ? 72 : 60) + clamp(st.speed * 3.6 / 200, 0, 1) * 10;
+    fovNow += (fovT - fovNow) * Math.min(1, dt * 2);
+    camera.fov = fovNow;
   }
-  camera.lookAt(camLook);
-  const fovT = (camMode === 2 ? 72 : 60) + clamp(st.speed * 3.6 / 200, 0, 1) * 10;
-  fovNow += (fovT - fovNow) * Math.min(1, dt * 2);
-  camera.fov = fovNow; camera.updateProjectionMatrix();
+  camWas0 = camMode === 0;
+  camera.updateProjectionMatrix();
+  smokeMat.uniforms.scale.value = rt.height * 0.3 / Math.tan(camera.fov * DEG / 2);
   firstFrame = false;
 
   hudT += dt;
   if (hudT > 1 / 30) { updateHud(st, ang); drawMap(); hudT = 0; }
-  renderer.render(scene, camera);
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  smokeMat.uniforms.scale.value = innerHeight / 2;
+  sizeRT();
 });
 requestAnimationFrame(frame);
-window.__drift = { car, ctl, S, keys, dbg, tick(dt) { const st = updateControls(dt); for (let t = 0; t < dt - 1e-9; t += H) physStep(H); updateScore(dt, st); simTime += dt; updateLap(); return st; }, setLocation, trk, lap };
+window.__drift = { car, ctl, S, keys, dbg, tick(dt) { const st = updateControls(dt); updateSurface(); for (let t = 0; t < dt - 1e-9; t += H) physStep(H); collide(); updateScore(dt, st); simTime += dt; updateLap(); return st; }, setLocation, trk, lap };
 }
 </script>
 </body>
