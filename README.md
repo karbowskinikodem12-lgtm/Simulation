@@ -156,6 +156,15 @@ Locations: the free lot (skidpad circles, slalom, cone rings) and four circuits 
 - **Canyon Knot**: hard, narrow (10 m), 843 m, technical with tight hairpins.
 - **Speedbowl**: fast, wide (18 m), 842 m, long sweepers.
 
+**Garage** (start screen or settings menu): pick one of five cars. Each model has its own body and its own mass, inertia, power, grip and drag:
+- **Kestrel:** balanced coupe, 215 hp.
+- **Bolt:** light hatchback.
+- **Brute:** heavy muscle car with a lot of torque.
+- **Razor:** mid-engine wedge.
+- **Hauler:** pickup truck.
+
+You can also choose the paint colour, stripes (none, twin, wide or side), wheel colour and wing on or off. The car turns on a showroom camera while you edit, and your choice is saved.
+
 **Races:** pick a track on the start screen, then choose 0 (solo time trial), 1, 3 or 5 opponents, the AI level (Easy, Normal, Hard) and 1, 3 or 5 laps.
 - The AI cars use the same physics as yours, with an LSD and traction control.
 - Each driver follows a lane with pure-pursuit steering, and takes its speed from the corner curvature and the braking room before each corner. It moves over to pass and gives room alongside.
