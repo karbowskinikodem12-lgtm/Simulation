@@ -156,6 +156,20 @@ Locations: the free lot (skidpad circles, slalom, cone rings) and four circuits 
 - **Canyon Knot**: hard, narrow (10 m), 843 m, technical with tight hairpins.
 - **Speedbowl**: fast, wide (18 m), 842 m, long sweepers.
 
+**Main menu:** a side panel next to a slowly rotating view of your car. It has Career, Quick Race, Free Roam, Garage, Setup and How to Play.
+
+**Career:** eight short events. Most use Rookie or Easy AI and 1 to 3 laps. A top-3 finish earns a medal (gold 3★, silver 2★, bronze 1★) and unlocks the next event. Progress is saved in the browser.
+
+**Quick Race** settings:
+- track
+- 0 to 5 opponents (0 is a solo time trial)
+- AI level: Rookie, Easy, Normal or Hard
+- 1, 2, 3, 5 or 10 laps
+- opponent cars: the same model as yours, or mixed
+- your grid slot: back, middle, pole or random
+- car contact on, or ghost (cars pass through each other)
+- AI catch-up on or off
+
 **Garage** (start screen or settings menu): pick one of five cars. Each model has its own body and its own mass, inertia, power, grip and drag:
 - **Kestrel:** balanced coupe, 215 hp.
 - **Bolt:** light hatchback.

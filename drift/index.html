@@ -117,6 +117,38 @@ button.go:focus-visible,.set input:focus-visible,.set select:focus-visible,.seg 
 .gpanel .set{margin-top:10px}
 body.garage #score,body.garage #left,body.garage #right,body.garage #tr,body.garage #hint,body.garage #touch,body.garage #flash{display:none}
 @media (max-height:520px){.gpanel{padding:10px 12px}.gpanel h1{display:none}#gDesc{display:none}.gpanel .set{margin-top:6px}#gPaint button{width:24px;height:24px}.gbar{font-size:16px}}
+#start.mpanel{position:fixed;left:14px;top:14px;bottom:14px;width:430px;max-width:calc(56vw - 20px);z-index:11;padding:20px 22px;overflow:auto}
+.mpanel h1.logo{font:34px/1.1 "Press Start 2P",monospace;margin:4px 0 0;text-shadow:4px 4px 0 #000}
+.mpanel h1.logo span{color:var(--acc)}
+.mpanel h2{font:16px/1.2 "Press Start 2P",monospace;color:var(--warn);margin:0 0 12px}
+.mpanel p{font-size:19px;line-height:1.25}
+.mcar{margin:10px 0 6px;color:var(--dim);font-size:20px}
+.mcar b{color:var(--warn);font-weight:400}
+.mlist button{display:block;width:100%;text-align:left;background:#000;color:var(--ink);border:2px solid var(--line);padding:11px 14px;margin-top:8px;cursor:pointer;box-shadow:3px 3px 0 #000}
+.mlist button:hover,.mlist button:focus-visible{border-color:var(--warn);outline:none}
+.mlist button b{display:block;font:14px "Press Start 2P",monospace}
+.mlist button span{font:19px VT323,monospace;color:var(--dim)}
+.mlist button:first-child{border-color:var(--warn);background:#2a2412}
+.mlist button:first-child b{color:var(--warn)}
+.msets .set{margin-top:10px}
+.msets .set label{display:block;font-size:18px;color:var(--dim);margin-bottom:4px}
+.mnote{color:var(--dim);font-size:18px;margin:10px 0 0}
+#trackPick{grid-template-columns:repeat(2,1fr)!important}
+#carList{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#carList button{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-align:left;background:#000;color:var(--ink);border:2px solid var(--line);padding:9px 10px;cursor:pointer}
+#carList button:hover:not(:disabled){border-color:var(--warn)}
+#carList button em{font:14px "Press Start 2P",monospace;font-style:normal;color:var(--dim)}
+#carList button b{display:block;font:11px "Press Start 2P",monospace;margin-bottom:4px}
+#carList button small{font:18px VT323,monospace;color:var(--dim)}
+#carList button i{font-style:normal;font-size:20px;letter-spacing:2px;color:var(--dim)}
+#carList button.m3 i{color:#ffc64a}#carList button.m2 i{color:#d8dde3}#carList button.m1 i{color:#d08a4e}
+#carList button.next{border-color:var(--warn);background:#2a2412}
+#carList button:disabled{opacity:.4;cursor:not-allowed}
+#resNote .stars{font:24px/1 sans-serif;color:#ffc64a;vertical-align:-2px}
+#resNote{font:13px/1.6 "Press Start 2P",monospace;color:var(--warn);margin:6px 0 0}
+#settings.fromMenu #menuBtn,#settings.fromMenu #garageBtn2{display:none}
+body.menu #score,body.menu #left,body.menu #right,body.menu #tr,body.menu #hint,body.menu #touch,body.menu #flash{display:none}
+@media (max-height:520px){#start.mpanel{padding:10px 14px}.mpanel h1.logo{font-size:20px}.mcar{margin:4px 0 0;font-size:17px}.mlist button{padding:6px 10px;margin-top:5px}.mlist button span{display:none}.mlist button b{font-size:11px}.mpanel h2{margin-bottom:6px}#carList button{padding:5px 8px}.msets .set{margin-top:6px}}
 #trackPick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 #trackPick button{background:#000;color:var(--ink);border:2px solid var(--line);padding:10px 8px;text-align:left;cursor:pointer;min-height:64px}
 #trackPick button b{display:block;font:11px "Press Start 2P",monospace;margin-bottom:6px}
@@ -139,7 +171,7 @@ body.garage #score,body.garage #left,body.garage #right,body.garage #tr,body.gar
 @media (max-height:520px){#trackPick{grid-template-columns:repeat(4,1fr);gap:6px}#trackPick button{min-height:0;padding:8px 6px}#trackPick button span{display:none}#trackPick button b{margin:0;font-size:9px}.raceSet{grid-template-columns:2fr 1.3fr 1fr;gap:6px;margin-top:8px}.raceSet label{font-size:16px;margin-bottom:2px}.seg button{min-height:34px;padding:4px}}
 body.touch #raceBox:not(.hidden) ~ #lapBox,body.touch #raceBox:not(.hidden) ~ #map{display:none}
 body.touch #rPos{font-size:24px}
-@media (max-height:520px){.card{padding:16px 18px}.card h1{font-size:26px}#start .card p:not(.keep),#start .keys,#start h2{display:none}button.go{margin-top:12px}}
+@media (max-height:520px){.card{padding:16px 18px}.card h1{font-size:26px}#start .card p:not(.keep),#start .keys{display:none}button.go{margin-top:12px}}
 body.touch #hint,body.touch #left{display:none}
 body.touch #score,body.touch #right,body.touch #tr,body.touch #flash{pointer-events:none}
 body.touch #right{right:auto;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));bottom:auto;width:auto;padding:6px 10px}
@@ -227,12 +259,47 @@ body.touch #tPedals .man{display:none}body.touch.manual #tPedals .man{display:bl
   <div id="rotate">Turn your phone sideways for the best view</div>
 </div>
 
-<div id="start" class="overlay">
-  <div class="card panel">
-    <h1>DRIFT <span>LAB</span></h1>
+<div id="start" class="panel mpanel">
+  <div class="mscreen" id="scrMain">
+    <h1 class="logo">DRIFT <span>LAB</span></h1>
+    <div class="mcar">your car · <b id="mCar">KESTREL</b></div>
+    <div class="mlist">
+      <button data-go="Career"><b>CAREER</b><span id="mCareerSub">8 events</span></button>
+      <button data-go="Race"><b>QUICK RACE</b><span>any track, your rules</span></button>
+      <button id="goBtn"><b>FREE ROAM</b><span>the lot and every circuit</span></button>
+      <button id="garageBtn"><b>GARAGE</b><span>pick and paint your car</span></button>
+      <button id="setupBtn"><b>SETUP</b><span>steering, aids, display, sound</span></button>
+      <button data-go="Help"><b>HOW TO PLAY</b><span>controls and tips</span></button>
+    </div>
+  </div>
+  <div class="mscreen hidden" id="scrRace">
+    <h2>QUICK RACE</h2>
+    <div id="trackPick"></div>
+    <div class="msets">
+      <div class="set"><label>Opponents</label><div class="seg" id="segOpp"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
+      <div class="set"><label>AI level</label><div class="seg" id="segAi"><button data-v="rookie">Rookie</button><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
+      <div class="set"><label>Laps</label><div class="seg" id="segLaps"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div></div>
+      <div class="set"><label>Opponent cars</label><div class="seg" id="segOppCars"><button data-v="same">Same as yours</button><button data-v="mixed">Mixed</button></div></div>
+      <div class="set"><label>Your grid slot</label><div class="seg" id="segGrid"><button data-v="back">Back</button><button data-v="middle">Middle</button><button data-v="front">Pole</button><button data-v="random">Random</button></div></div>
+      <div class="set"><label>Car contact</label><div class="seg" id="segColl"><button data-v="1">On</button><button data-v="0">Ghost</button></div></div>
+      <div class="set"><label>AI catch-up</label><div class="seg" id="segCatch"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    </div>
+    <p class="mnote" id="raceNote"></p>
+    <button class="go" id="goTrack" style="background:#ffd23f;color:#000">START</button>
+    <button class="go" data-go="Main" style="margin-left:8px">BACK</button>
+  </div>
+  <div class="mscreen hidden" id="scrCareer">
+    <h2>CAREER</h2>
+    <p class="mnote" id="carSum"></p>
+    <div id="carList"></div>
+    <button class="go" data-go="Main">BACK</button>
+    <button class="go" id="carReset" style="margin-left:8px;background:transparent;border:1px solid var(--line);font-size:10px">RESET</button>
+  </div>
+  <div class="mscreen hidden" id="scrHelp">
+    <h2>HOW TO PLAY</h2>
     <p>A rear-wheel-drive coupe in a retro top-down world, driven by a simulation-style model: every tire has its own slip angle, slip ratio and load, the engine drives the rear axle through a real clutch, gearbox and welded differential, and the body shifts weight under throttle, brakes and cornering.</p>
     <p>Throttle steers the rear. Turn in, lift or pull the handbrake to break traction, then catch the slide. Let go of the steering keys and the front wheels follow the car's travel like a real caster, so countersteer happens naturally; you just add or take away angle with throttle.</p>
-    <h2>Controls</h2>
+    <h2 style="margin-top:14px">CONTROLS</h2>
     <div class="keys">
       <div><span><kbd>W</kbd> <kbd>↑</kbd></span> throttle</div>
       <div><span><kbd>S</kbd> <kbd>↓</kbd></span> brake / reverse</div>
@@ -248,17 +315,7 @@ body.touch #tPedals .man{display:none}body.touch.manual #tPedals .man{display:bl
     </div>
     <p class="keep" style="font-size:18px;color:var(--dim)">On a phone or tablet: drag on the left half of the screen to steer; GAS, BRAKE and HANDBRAKE are on the right.</p>
     <p style="font-size:18px;color:var(--dim)">Gamepad works too: left stick steer, RT throttle, LT brake, A handbrake, X clutch, RB / LB shift, Y reset.</p>
-    <h2 class="keep">Race</h2>
-    <div id="trackPick"></div>
-    <div class="raceSet">
-      <div><label>Opponents</label><div class="seg" id="segOpp"><button data-v="0">0 · solo</button><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
-      <div><label>AI level</label><div class="seg" id="segAi"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
-      <div><label>Laps</label><div class="seg" id="segLaps"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
-    </div>
-    <button class="go" id="goTrack" style="background:#ffd23f;color:#000">RACE</button>
-    <button class="go" id="goBtn" style="margin-left:8px">FREE LOT</button>
-    <button class="go" id="garageBtn" style="margin-left:8px;background:#2f6fe0">GARAGE</button>
-    <p class="keep" style="font-size:18px;color:var(--dim)">Switch any time with <kbd>T</kbd>. Grass is slippery, buildings and trees are solid.</p>
+    <button class="go" data-go="Main">BACK</button>
   </div>
 </div>
 
@@ -280,7 +337,9 @@ body.touch #tPedals .man{display:none}body.touch.manual #tPedals .man{display:bl
   <div class="card panel" style="max-width:520px">
     <h1>RESULTS</h1>
     <p id="resTrack" class="keep" style="color:var(--dim)"></p>
+    <p id="resNote" class="keep"></p>
     <ol id="resList"></ol>
+    <button class="go" id="resNext" style="background:#5be08a;color:#000;margin-right:8px">NEXT EVENT</button>
     <button class="go" id="resAgain" style="background:#ffd23f;color:#000">RACE AGAIN</button>
     <button class="go" id="resMenu" style="margin-left:8px">MENU</button>
   </div>
@@ -336,7 +395,7 @@ const $ = id => document.getElementById(id);
 
 const dbg = { manual: false, steer: null };
 /* ---------------- settings ---------------- */
-const DEFAULTS = { align: 85, sens: 85, lock: 55, rate: 100, gripR: 100, pow: 100, diff: 'welded', trans: 'auto', hbClutch: '1', tc: '0', abs: '1', unit: 'kmh', snd: '1', pixel: 3, palette: 'retro', camRot: '0', opp: '3', ai: 'normal', laps: '3', carModel: '0', paint: 'e0362a', stripe: 'twin', rim: 'chrome', wing: '1' };
+const DEFAULTS = { align: 85, sens: 85, lock: 55, rate: 100, gripR: 100, pow: 100, diff: 'welded', trans: 'auto', hbClutch: '1', tc: '0', abs: '1', unit: 'kmh', snd: '1', pixel: 3, palette: 'retro', camRot: '0', opp: '3', ai: 'normal', laps: '3', oppCars: 'same', grid: 'back', coll: '1', catchup: '1', carModel: '0', paint: 'e0362a', stripe: 'twin', rim: 'chrome', wing: '1' };
 let S = { ...DEFAULTS };
 try { Object.assign(S, JSON.parse(localStorage.getItem('driftlab.settings') || '{}')); } catch (e) {}
 let best = 0;
@@ -517,13 +576,13 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   keys[e.code] = true;
   if (garageOpen) { if (e.code === 'Escape' || e.code === 'KeyG') closeGarage(); return; }
-  if (!started) return;
+  if (!started) { if (e.code === 'Escape' && !$('settings').classList.contains('hidden')) $('closeSet').click(); return; }
   if (e.code === 'KeyG' && !race.on) { openGarage(); return; }
   if (e.code === 'KeyH' || e.code === 'Escape') toggleSettings();
   if (paused) return;
   if (e.code === 'KeyR') { if (race.on) respawnOnTrack(car); else setLocation(loc); }
-  if (e.code === 'KeyT') { const n = loc + 1 >= TRACKS.length ? -1 : loc + 1; if (race.on && n >= 0) startRace(n); else setLocation(n); flash(locName(n), '#fff'); }
-  if (e.code === 'Enter' && race.on && !$('results').classList.contains('hidden')) startRace(loc);
+  if (e.code === 'KeyT') { const n = loc + 1 >= TRACKS.length ? -1 : loc + 1; if (race.on && n >= 0) startRace(n, { ...race.cfg, name: null, career: null }); else setLocation(n); flash(locName(n), '#fff'); }
+  if (e.code === 'Enter' && race.on && !$('results').classList.contains('hidden')) startRace(loc, race.cfg);
   if (e.code === 'KeyV') { camMode = (camMode + 1) % 4; flash(['TOP-DOWN', 'CHASE', 'FAR CHASE', 'IN-CAR'][camMode], '#fff'); }
   if (e.code === 'KeyM') { S.trans = S.trans === 'auto' ? 'manual' : 'auto'; save(); syncSettings(); flash(S.trans === 'auto' ? 'AUTO' : 'MANUAL', '#fff'); }
   if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') shift(1);
@@ -1378,6 +1437,7 @@ function carVsCar(A, B) {
 }
 function collideAll() {
   for (const c of cars) collide(c);
+  if (race.on && !race.cfg.coll) return; // ghost mode
   for (let a = 0; a < cars.length; a++) for (let b = a + 1; b < cars.length; b++) {
     const A = cars[a], B = cars[b];
     if ((B.x - A.x) ** 2 + (B.y - A.y) ** 2 > 25) continue;
@@ -1389,7 +1449,7 @@ function collideAll() {
 // AI cars use the same physics as yours, with an LSD and traction control. The driver follows a lateral
 // lane with pure-pursuit steering and a speed profile built from the circuit's curvature and braking room.
 const AISET = { gripR: 100, tc: '1', pow: 100, diff: 'lsd', abs: '1' };
-const SKILL = { easy: 0.74, normal: 0.9, hard: 1.08 };
+const SKILL = { rookie: 0.64, easy: 0.74, normal: 0.9, hard: 1.08 };
 const AI_CARS = [['BLUE', 0x2f6fe0], ['YELLOW', 0xf2c522], ['GREEN', 0x2fb35a], ['WHITE', 0xe8e8e8], ['PURPLE', 0x9b4fd6]];
 const hexCol = n => '#' + n.toString(16).padStart(6, '0');
 car.name = 'YOU';
@@ -1501,7 +1561,7 @@ function aiDrive(c, dt) {
   c.steer += clamp((target - c.steer) * Math.min(1, dt * 20), -maxRate, maxRate);
   // speed: follow the profile a little ahead, eased by skill (and a gentle catch-up when far behind you)
   let band = 1;
-  if (race.on && car.prog > -1e8) { const gap = (car.prog - c.prog) * t.ds; band = clamp(1 + gap / 4000, 0.95, 1.05); }
+  if (race.on && race.cfg.catchup && car.prog > -1e8) { const gap = (car.prog - c.prog) * t.ds; band = clamp(1 + gap / 4000, 0.95, 1.05); }
   const vt = a.vp[(i + 2) % N] * band;
   let thr = 0, brk = 0; const e = vt - v;
   if (e > 0) thr = clamp(0.3 + e * 0.35, 0, 1);
@@ -1517,21 +1577,35 @@ function aiDrive(c, dt) {
   a.stuck = v < 1.5 || wrong || far ? a.stuck + dt : 0;
   if (a.stuck > 3) respawnOnTrack(c);
 }
-function startRace(ti) {
+// race settings: from the quick-race menu, or fixed by a career event
+const quickCfg = () => ({ name: null, opp: +S.opp, ai: S.ai, laps: +S.laps, mixed: S.oppCars === 'mixed', grid: S.grid, coll: S.coll !== '0', catchup: S.catchup !== '0', career: null });
+function setAiModel(c, model) {
+  c.spec = makeSpec(model);
+  if (c.model === model) return;
+  const vis = c.gfx.root.visible; scene.remove(c.gfx.root);
+  c.gfx.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } });
+  c.gfx = buildCar({ model, color: c.col, stripe: 'twin', rim: 'chrome', wing: '1' }); c.gfx.root.visible = vis; scene.add(c.gfx.root);
+  c.model = model;
+}
+function startRace(ti, cfg = race.cfg || quickCfg()) {
   setLocation(ti);
-  const n = +S.opp;
-  race.laps = +S.laps;
+  race.cfg = cfg;
+  const n = cfg.opp;
+  race.laps = cfg.laps;
   if (!n) { flash('TIME TRIAL', '#fff'); return; }
-  const t = trk, N = t.N, sk = SKILL[S.ai] || 0.9, row = Math.max(3, Math.round(8 / t.ds));
+  const t = trk, N = t.N, sk = SKILL[cfg.ai] || 0.9, row = Math.max(3, Math.round(8 / t.ds));
   cars = [car, ...ais.slice(0, n)];
-  const grid = [...cars.slice(1), car]; // you start at the back
+  const pool = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5);
+  cars.slice(1).forEach((c, k) => setAiModel(c, cfg.mixed ? pool[k % 5] : +S.carModel || 0));
+  const grid = cars.slice(1), slot = { back: grid.length, front: 0, middle: Math.floor(grid.length / 2), random: Math.floor(Math.random() * (grid.length + 1)) }[cfg.grid] ?? grid.length;
+  grid.splice(slot, 0, car);
   grid.forEach((c, k) => {
     const i = (N - 4 - Math.floor(k / 2) * row - (k % 2)) % N, off = (k % 2 ? -1 : 1) * t.TW * 0.42;
     stopCar(c, t.px[i] - t.ty[i] * off, t.py[i] + t.tx[i] * off, Math.atan2(t.ty[i], t.tx[i]));
     Object.assign(c, { ti: i, laps: -1, half: true, done: false, finT: 0, prog: -N + i });
     if (c.ai) {
       const s = sk * (1 - 0.02 * k);
-      Object.assign(c.ai, { lane: off * 0.5, off, stuck: 0, skill: s, cap: clamp(0.25 + s * 0.75, 0.5, 1), vp: speedProfile(t, 10.5 * s, 7.5 * s) });
+      Object.assign(c.ai, { lane: off * 0.5, off, stuck: 0, skill: s, cap: clamp(0.25 + s * 0.75, 0.5, 1), vp: speedProfile(t, 10.5 * s * c.spec.muF / C.muF, 7.5 * s) });
       c.gfx.root.visible = true;
     }
   });
@@ -1541,6 +1615,7 @@ function startRace(ti) {
 function endRace() {
   race.on = false; race.state = 'idle'; cars = [car]; race.order = [car];
   for (const c of ais) c.gfx.root.visible = false;
+  if (!started) document.body.classList.add('menu');
   $('raceBox').classList.add('hidden'); $('results').classList.add('hidden');
 }
 function raceUpdate(dt) {
@@ -1562,7 +1637,18 @@ function raceUpdate(dt) {
 }
 function showResults() {
   const N = trk.N, lead = race.order[0];
-  $('resTrack').textContent = trk.name + ' · ' + race.laps + (race.laps > 1 ? ' laps' : ' lap');
+  const cf = race.cfg, place = race.order.indexOf(car) + 1;
+  $('resTrack').textContent = (cf.name ? cf.name + ' · ' : '') + trk.name + ' · ' + race.laps + (race.laps > 1 ? ' laps' : ' lap');
+  let note = '', next = false;
+  if (cf.career != null) {
+    const i = cf.career, prev = career.best[i] || 0;
+    if (!prev || place < prev) { career.best[i] = place; saveCareer(); }
+    const m = medal(place);
+    if (m) { note = ['', 'BRONZE', 'SILVER', 'GOLD'][m] + ' <span class="stars">' + '★'.repeat(m) + '</span>'; next = i + 1 < CAREER.length; if (!next) note += ' · CAREER COMPLETE!'; else if (!prev || !medal(prev)) note += ' · next event unlocked'; }
+    else note = 'Finish in the top 3 to unlock the next event';
+  }
+  $('resNote').innerHTML = note; $('resNote').classList.toggle('hidden', !note);
+  $('resNext').classList.toggle('hidden', !next);
   $('resList').innerHTML = race.order.map((c, k) => {
     const gap = c.done ? (k === 0 ? fmtT(c.finT) : '+' + (c.finT - lead.finT).toFixed(2)) : 'lap ' + Math.min(race.laps, Math.max(1, c.laps + 1)) + '/' + race.laps;
     return `<li class="${c === car ? 'me' : ''}"><b>${k + 1}</b><i style="background:${hexCol(c.col)}"></i><span>${c.name}</span><em>${gap}</em></li>`;
@@ -1684,7 +1770,7 @@ function updateHud(st, ang) {
   if (race.on) {
     const pos = race.order.indexOf(car) + 1;
     $('rPos').innerHTML = `P${pos}<small>/${cars.length}</small>`;
-    $('rLap').textContent = race.state === 'count' ? 'get ready' : car.done ? 'finished' : 'lap ' + Math.max(1, Math.min(race.laps, car.laps + 1)) + '/' + race.laps + ' · ' + fmtT(Math.max(0, race.t));
+    $('rLap').textContent = race.state === 'count' ? (race.cfg.name || 'get ready') : car.done ? 'finished' : 'lap ' + Math.max(1, Math.min(race.laps, car.laps + 1)) + '/' + race.laps + ' · ' + fmtT(Math.max(0, race.t));
   }
   $('lapN').textContent = lap.armed ? 'lap ' + (lap.n + 1) + (lap.valid ? '' : ' · invalid') : 'cross the line to start';
   $('lapT').textContent = fmtT(lap.armed ? simTime - lap.start : 0);
@@ -1723,7 +1809,7 @@ function drawMap() {
 
 /* ---------------- settings UI ---------------- */
 const sliders = [['sAlign', 'align', v => v + '%'], ['sSens', 'sens', v => v + '%'], ['sLock', 'lock', v => v + '°'], ['sRate', 'rate', v => v + '%'], ['sGripR', 'gripR', v => v + '%'], ['sPow', 'pow', v => v + '%'], ['sPix', 'pixel', v => v === 1 ? 'off' : v + '×']];
-const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segTc', 'tc'], ['segAbs', 'abs'], ['segPal', 'palette'], ['segRot', 'camRot'], ['segUnit', 'unit'], ['segSnd', 'snd'], ['segOpp', 'opp'], ['segAi', 'ai'], ['segLaps', 'laps'], ['segStripe', 'stripe'], ['segRim', 'rim'], ['segWing', 'wing']];
+const segs = [['segDiff', 'diff'], ['segTrans', 'trans'], ['segHb', 'hbClutch'], ['segTc', 'tc'], ['segAbs', 'abs'], ['segPal', 'palette'], ['segRot', 'camRot'], ['segUnit', 'unit'], ['segSnd', 'snd'], ['segOpp', 'opp'], ['segAi', 'ai'], ['segLaps', 'laps'], ['segOppCars', 'oppCars'], ['segGrid', 'grid'], ['segColl', 'coll'], ['segCatch', 'catchup'], ['segStripe', 'stripe'], ['segRim', 'rim'], ['segWing', 'wing']];
 function syncSettings() {
   document.body.classList.toggle('manual', S.trans === 'manual');
   for (const [id, key, f] of sliders) { $(id).value = S[key]; $('o' + id.slice(1)).textContent = f(+S[key]); }
@@ -1735,9 +1821,15 @@ syncSettings();
 function toggleSettings() {
   paused = !paused;
   $('settings').classList.toggle('hidden', !paused);
-  if (paused) $('closeSet').focus(); else renderer.domElement.focus?.();
+  if (paused) { $('settings').classList.remove('fromMenu'); $('closeSet').textContent = 'BACK TO DRIVING'; $('closeSet').focus(); } else renderer.domElement.focus?.();
 }
-$('closeSet').addEventListener('click', toggleSettings);
+$('closeSet').addEventListener('click', () => {
+  if (!started) { $('settings').classList.add('hidden'); $('start').classList.remove('hidden'); } else toggleSettings();
+});
+$('setupBtn').addEventListener('click', () => {
+  $('start').classList.add('hidden'); $('settings').classList.add('fromMenu'); $('settings').classList.remove('hidden');
+  $('closeSet').textContent = 'BACK'; $('closeSet').focus();
+});
 $('defSet').addEventListener('click', () => { S = { ...DEFAULTS }; save(); syncSettings(); applyCar(); });
 // start screen: pick a circuit (race or time trial, per the opponents setting) or the free lot
 let pick = 0;
@@ -1749,20 +1841,76 @@ let pick = 0;
   tp.addEventListener('dblclick', e => { if (e.target.closest('button')) $('goTrack').click(); });
   syncPick();
 }
-const begin = l => {
-  started = true; $('start').classList.add('hidden'); initAudio(); A?.ctx.resume?.(); document.activeElement?.blur();
-  if (l < 0) setLocation(-1); else startRace(l);
+const begin = (l, cfg) => {
+  started = true; $('start').classList.add('hidden'); document.body.classList.remove('menu');
+  initAudio(); A?.ctx.resume?.(); document.activeElement?.blur();
+  if (l < 0) setLocation(-1); else startRace(l, cfg);
 };
 $('goBtn').addEventListener('click', () => begin(-1));
-$('goTrack').addEventListener('click', () => begin(pick));
-addEventListener('keydown', e => { if (!started && (e.code === 'Enter' || e.code === 'Space')) $('goTrack').click(); });
-function goMenu() {
+$('goTrack').addEventListener('click', () => begin(pick, quickCfg()));
+function goMenu(screen = 'Main') {
   endRace(); setLocation(-1); started = false; paused = false;
-  $('settings').classList.add('hidden'); $('start').classList.remove('hidden');
+  $('settings').classList.add('hidden'); $('results').classList.add('hidden'); $('start').classList.remove('hidden');
+  document.body.classList.add('menu'); showScreen(screen);
 }
-$('menuBtn').addEventListener('click', goMenu);
-$('resAgain').addEventListener('click', () => startRace(loc));
-$('resMenu').addEventListener('click', goMenu);
+$('menuBtn').addEventListener('click', () => goMenu());
+$('resAgain').addEventListener('click', () => startRace(loc, race.cfg));
+$('resMenu').addEventListener('click', () => goMenu(race.cfg?.career != null ? 'Career' : 'Race'));
+$('resNext').addEventListener('click', () => startCareer(race.cfg.career + 1));
+
+/* ---------------- menu screens and career ---------------- */
+// Career: a short ladder of events. A top-3 finish earns a medal (gold 3, silver 2, bronze 1 star)
+// and unlocks the next event. Progress is kept in localStorage.
+const CAREER = [
+  { name: 'ROOKIE CUP', t: 0, opp: 1, ai: 'rookie', laps: 1 },
+  { name: 'FIRST PACK', t: 0, opp: 3, ai: 'rookie', laps: 2 },
+  { name: 'HARBOR SPRINT', t: 1, opp: 2, ai: 'rookie', laps: 1 },
+  { name: 'BOWL DASH', t: 3, opp: 3, ai: 'easy', laps: 2 },
+  { name: 'HARBOR HEAT', t: 1, opp: 3, ai: 'easy', laps: 2 },
+  { name: 'CANYON TRIAL', t: 2, opp: 2, ai: 'easy', laps: 1 },
+  { name: 'BOWL BRAWL', t: 3, opp: 5, ai: 'easy', laps: 3 },
+  { name: 'KNOT FINALE', t: 2, opp: 5, ai: 'easy', laps: 2 },
+];
+let career = { best: [] };
+try { const c = JSON.parse(localStorage.getItem('driftlab.career')); if (c && Array.isArray(c.best)) career = c; } catch (e) {}
+const saveCareer = () => { try { localStorage.setItem('driftlab.career', JSON.stringify(career)); } catch (e) {} };
+const medal = p => p === 1 ? 3 : p === 2 ? 2 : p === 3 ? 1 : 0;
+const unlocked = i => i === 0 || medal(career.best[i - 1] || 0) > 0;
+function startCareer(i) {
+  const e = CAREER[i]; if (!e || !unlocked(i)) return;
+  begin(e.t, { name: e.name, opp: e.opp, ai: e.ai, laps: e.laps, mixed: false, grid: 'back', coll: true, catchup: true, career: i });
+}
+function renderCareer() {
+  const stars = CAREER.reduce((n, e, i) => n + medal(career.best[i] || 0), 0), done = CAREER.filter((e, i) => medal(career.best[i] || 0)).length;
+  $('carSum').textContent = `${done}/${CAREER.length} events · ${stars}/${CAREER.length * 3} ★ · top 3 unlocks the next event`;
+  const nextI = CAREER.findIndex((e, i) => unlocked(i) && !medal(career.best[i] || 0));
+  $('carList').innerHTML = CAREER.map((e, i) => {
+    const u = unlocked(i), p = career.best[i] || 0, m = medal(p), T = TRACKS[e.t];
+    const info = `${T.name} · ${e.opp} rival${e.opp > 1 ? 's' : ''} · ${e.laps} lap${e.laps > 1 ? 's' : ''}` + (u ? '' : ' · locked');
+    return `<button data-e="${i}" class="${m ? 'm' + m : ''} ${i === nextI ? 'next' : ''}" ${u ? '' : 'disabled'}><em>${i + 1}</em><span><b>${e.name}</b><small>${info}</small></span><i>${m ? '★'.repeat(m) : p ? 'P' + p : ''}</i></button>`;
+  }).join('');
+}
+$('carList').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) startCareer(+b.dataset.e); });
+$('carReset').addEventListener('click', () => { if (confirm('Reset career progress?')) { career = { best: [] }; saveCareer(); renderCareer(); } });
+function syncMain() {
+  $('mCar').textContent = (MODELS[+S.carModel] || MODELS[0]).name;
+  const stars = CAREER.reduce((n, e, i) => n + medal(career.best[i] || 0), 0);
+  $('mCareerSub').textContent = `${CAREER.filter((e, i) => medal(career.best[i] || 0)).length}/${CAREER.length} events · ${stars}/${CAREER.length * 3} ★`;
+}
+function showScreen(id) {
+  for (const el of document.querySelectorAll('.mscreen')) el.classList.toggle('hidden', el.id !== 'scr' + id);
+  if (id === 'Career') renderCareer();
+  if (id === 'Main') syncMain();
+  if (id === 'Race') syncRaceNote();
+  $('scr' + id).querySelector('button')?.focus({ preventScroll: true });
+  $('start').scrollTop = 0; requestAnimationFrame(() => { $('start').scrollTop = 0; });
+}
+function syncRaceNote() {
+  $('raceNote').textContent = +S.opp ? `${S.opp} ${S.ai} AI · ${S.laps} lap${+S.laps > 1 ? 's' : ''} on ${TRACKS[pick].name}` : `Solo time trial on ${TRACKS[pick].name}: set a best lap.`;
+}
+for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => showScreen(b.dataset.go));
+$('scrRace').addEventListener('click', () => setTimeout(syncRaceNote));
+document.body.classList.add('menu'); showScreen('Main');
 
 /* ---------------- garage ---------------- */
 let garageFrom = null;
@@ -1790,7 +1938,7 @@ function openGarage() {
 }
 function closeGarage() {
   garageOpen = false; document.body.classList.remove('garage'); $('garage').classList.add('hidden');
-  if (garageFrom === 'start' || !started) $('start').classList.remove('hidden');
+  if (garageFrom === 'start' || !started) { $('start').classList.remove('hidden'); syncMain(); }
   else if (garageFrom === 'settings') $('settings').classList.remove('hidden');
   else paused = false;
   firstFrame = true;
@@ -1886,7 +2034,7 @@ function frame(now) {
 
   const carP = P3(c.x, c.y);
   const fwd3 = new THREE.Vector3(Math.cos(c.psi), 0, -Math.sin(c.psi));
-  if (garageOpen) { // showroom: slow orbit, car framed to the right of the garage panel
+  if (garageOpen || !started) { // showroom (garage and menus): slow orbit, car framed to the right of the garage panel
     garageYaw += dt * 0.35;
     const d = innerWidth < 900 ? 8.5 : 7.2;
     camera.up.set(0, 1, 0);
